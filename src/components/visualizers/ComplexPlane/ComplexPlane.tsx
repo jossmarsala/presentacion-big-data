@@ -1,12 +1,12 @@
 import { useRef, useEffect, useState } from 'react'
 
-interface Point { x: number; y: number }
+const W = 480
+const H = 480
+const CX = W / 2
+const CY = H / 2
+const SCALE = 80
 
-const WIDTH = 400
-const HEIGHT = 400
-const CX = WIDTH / 2
-const CY = HEIGHT / 2
-const SCALE = 70
+interface Point { x: number; y: number }
 
 function toCanvas(re: number, im: number): Point {
   return { x: CX + re * SCALE, y: CY - im * SCALE }
@@ -28,158 +28,156 @@ export default function ComplexPlane() {
   }, [t, z0])
 
   function draw(ctx: CanvasRenderingContext2D, time: number) {
-    ctx.clearRect(0, 0, WIDTH, HEIGHT)
+    ctx.clearRect(0, 0, W, H)
 
-    // Background
-    ctx.fillStyle = '#FAFAFA'
-    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+    // Dark background
+    ctx.fillStyle = '#0F0F11'
+    ctx.fillRect(0, 0, W, H)
 
-    // Grid
-    ctx.strokeStyle = 'rgba(17,17,17,0.06)'
+    // Faint grid — thin
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)'
     ctx.lineWidth = 1
     for (let i = -5; i <= 5; i++) {
       const x = CX + i * SCALE
       const y = CY - i * SCALE
-      ctx.beginPath()
-      ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT)
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(0, y); ctx.lineTo(WIDTH, y)
-      ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke()
     }
 
-    // Axes
-    ctx.strokeStyle = 'rgba(17,17,17,0.3)'
+    // Axes — slightly brighter
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'
     ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.moveTo(0, CY); ctx.lineTo(WIDTH, CY)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(CX, 0); ctx.lineTo(CX, HEIGHT)
-    ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(0, CY); ctx.lineTo(W, CY); ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(CX, 0); ctx.lineTo(CX, H); ctx.stroke()
+
+    // Axis arrow heads
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'
+    ctx.beginPath(); ctx.moveTo(W - 2, CY); ctx.lineTo(W - 10, CY - 5); ctx.lineTo(W - 10, CY + 5); ctx.fill()
+    ctx.beginPath(); ctx.moveTo(CX, 2); ctx.lineTo(CX - 5, 10); ctx.lineTo(CX + 5, 10); ctx.fill()
 
     // Axis labels
-    ctx.fillStyle = '#666666'
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'
     ctx.font = '11px Inter, sans-serif'
-    ctx.fillText('Re', WIDTH - 24, CY - 8)
-    ctx.fillText('Im', CX + 6, 16)
-    for (let i = -4; i <= 4; i++) {
-      if (i === 0) continue
-      ctx.fillText(String(i), CX + i * SCALE - 5, CY + 16)
-      ctx.fillText(String(i) + 'i', CX + 5, CY - i * SCALE + 4)
+    ctx.fillText('Re', W - 22, CY - 9)
+    ctx.fillText('Im', CX + 8, 16)
+
+    // Tick labels — only ±2
+    for (const i of [-2, 2]) {
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'
+      ctx.font = '10px Inter, sans-serif'
+      ctx.fillText(String(i), CX + i * SCALE - 4, CY + 14)
+      ctx.fillText(i + 'i', CX + 6, CY - i * SCALE + 4)
     }
 
-    // Unit circle
-    ctx.strokeStyle = 'rgba(132, 173, 216, 0.4)'
+    // Unit circle — blue dashed glow
+    ctx.strokeStyle = 'rgba(89,167,251,0.35)'
     ctx.lineWidth = 1.5
-    ctx.setLineDash([4, 4])
-    ctx.beginPath()
-    ctx.arc(CX, CY, SCALE, 0, Math.PI * 2)
-    ctx.stroke()
+    ctx.setLineDash([5, 4])
+    ctx.shadowColor = 'rgba(89,167,251,0.3)'
+    ctx.shadowBlur = 6
+    ctx.beginPath(); ctx.arc(CX, CY, SCALE, 0, Math.PI * 2); ctx.stroke()
     ctx.setLineDash([])
+    ctx.shadowBlur = 0
 
-    // Trajectory: e^(it) + (2i+1)*z0
-    const trailLength = 200
     const z0re = z0.re
     const z0im = z0.im
-
-    // Draw trail
-    ctx.beginPath()
-    ctx.strokeStyle = 'rgba(232,109,66,0.35)'
-    ctx.lineWidth = 1.5
-    for (let j = 0; j < trailLength; j++) {
-      const tj = time - (trailLength - j) * 0.03
-      const eit_re = Math.cos(tj)
-      const eit_im = Math.sin(tj)
-      // (2i+1)*z0 = re: z0re - 2*z0im, im: z0im + 2*z0re ... wait, (1+2i)*z0
-      // (1+2i)*(a+bi) = a - 2b + (b + 2a)i
-      const prod_re = z0re - 2 * z0im
-      const prod_im = z0im + 2 * z0re
-      const zre = eit_re + prod_re
-      const zim = eit_im + prod_im
-      const p = toCanvas(zre, zim)
-      if (j === 0) ctx.moveTo(p.x, p.y)
-      else ctx.lineTo(p.x, p.y)
-    }
-    ctx.stroke()
-
-    // Current point z(t) = e^(it) + (1+2i)*z0
-    const eit_re = Math.cos(time)
-    const eit_im = Math.sin(time)
     const prod_re = z0re - 2 * z0im
     const prod_im = z0im + 2 * z0re
-    const zre = eit_re + prod_re
-    const zim = eit_im + prod_im
+
+    // Trail — gradient fade-in
+    const TRAIL = 220
+    for (let j = 0; j < TRAIL; j++) {
+      const tj = time - (TRAIL - j) * 0.028
+      const eit_re = Math.cos(tj), eit_im = Math.sin(tj)
+      const zre = eit_re + prod_re, zim = eit_im + prod_im
+      const p = toCanvas(zre, zim)
+      const alpha = j / TRAIL
+      ctx.strokeStyle = `rgba(233,93,53,${alpha * 0.7})`
+      ctx.lineWidth = alpha * 2 + 0.5
+      if (j === 0) {
+        ctx.beginPath()
+        ctx.moveTo(p.x, p.y)
+      } else {
+        ctx.lineTo(p.x, p.y)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(p.x, p.y)
+      }
+    }
+
+    // Current z(t) values
+    const eit_re = Math.cos(time), eit_im = Math.sin(time)
+    const zre = eit_re + prod_re, zim = eit_im + prod_im
     const zp = toCanvas(zre, zim)
 
-    // e^(it) point on unit circle
+    // eⁱᵗ on unit circle
     const unitP = toCanvas(eit_re, eit_im)
-    ctx.fillStyle = 'rgba(132,173,216,0.8)'
-    ctx.strokeStyle = '#84ADD8'
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.arc(unitP.x, unitP.y, 5, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = '#666'
-    ctx.font = '10px Inter'
-    ctx.fillText('e^(it)', unitP.x + 6, unitP.y - 4)
 
-    // Line from origin to e^(it)
-    ctx.strokeStyle = 'rgba(132,173,216,0.5)'
+    // Radius line to eⁱᵗ
+    ctx.strokeStyle = 'rgba(89,167,251,0.4)'
     ctx.lineWidth = 1
-    ctx.setLineDash([3, 3])
-    ctx.beginPath()
-    ctx.moveTo(CX, CY)
-    ctx.lineTo(unitP.x, unitP.y)
-    ctx.stroke()
+    ctx.setLineDash([3, 4])
+    ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(unitP.x, unitP.y); ctx.stroke()
     ctx.setLineDash([])
 
-    // Main z(t) point
-    ctx.fillStyle = '#E86D42'
-    ctx.strokeStyle = '#fff'
+    // eⁱᵗ dot
+    ctx.fillStyle = '#59a7fb'
+    ctx.strokeStyle = '#0F0F11'
     ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.arc(zp.x, zp.y, 7, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
+    ctx.shadowColor = 'rgba(89,167,251,0.7)'
+    ctx.shadowBlur = 10
+    ctx.beginPath(); ctx.arc(unitP.x, unitP.y, 5, 0, Math.PI * 2)
+    ctx.fill(); ctx.stroke()
+    ctx.shadowBlur = 0
 
-    // Label
-    ctx.fillStyle = '#111'
-    ctx.font = 'bold 11px Inter, sans-serif'
-    ctx.fillText(`z(t)`, zp.x + 10, zp.y - 4)
-    ctx.fillStyle = '#666'
+    ctx.fillStyle = 'rgba(89,167,251,0.7)'
     ctx.font = '10px Inter, sans-serif'
-    ctx.fillText(`(${zre.toFixed(2)}, ${zim.toFixed(2)}i)`, zp.x + 10, zp.y + 10)
-
-    // z0 point
-    const z0p = toCanvas(z0re, z0im)
-    ctx.fillStyle = '#8EB9A6'
-    ctx.strokeStyle = '#fff'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.arc(z0p.x, z0p.y, 5, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = '#666'
-    ctx.font = '10px Inter'
-    ctx.fillText('z₀', z0p.x + 6, z0p.y - 4)
+    ctx.fillText('eⁱᵗ', unitP.x + 9, unitP.y - 7)
 
     // Angle arc
-    ctx.strokeStyle = 'rgba(233,201,76,0.7)'
+    ctx.strokeStyle = 'rgba(247,182,38,0.6)'
     ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.arc(CX, CY, 25, 0, -time, time < 0)
-    ctx.stroke()
-    ctx.fillStyle = 'rgba(233,201,76,0.9)'
-    ctx.font = '10px Inter'
-    ctx.fillText('t', CX + 28, CY - 8)
+    ctx.beginPath(); ctx.arc(CX, CY, 28, 0, -time, time < 0); ctx.stroke()
+    ctx.fillStyle = 'rgba(247,182,38,0.8)'
+    ctx.font = 'italic bold 10px Georgia, serif'
+    ctx.fillText('t', CX + 32, CY - 10)
+
+    // z₀ dot
+    const z0p = toCanvas(z0re, z0im)
+    ctx.fillStyle = '#59c383'
+    ctx.strokeStyle = '#0F0F11'
+    ctx.lineWidth = 2
+    ctx.shadowColor = 'rgba(89,195,131,0.5)'
+    ctx.shadowBlur = 8
+    ctx.beginPath(); ctx.arc(z0p.x, z0p.y, 5, 0, Math.PI * 2)
+    ctx.fill(); ctx.stroke()
+    ctx.shadowBlur = 0
+    ctx.fillStyle = 'rgba(89,195,131,0.75)'
+    ctx.font = '10px Inter, sans-serif'
+    ctx.fillText('z₀', z0p.x + 8, z0p.y - 6)
+
+    // Main z(t) — orange, prominent
+    ctx.fillStyle = '#E95D35'
+    ctx.strokeStyle = '#0F0F11'
+    ctx.lineWidth = 2.5
+    ctx.shadowColor = 'rgba(233,93,53,0.8)'
+    ctx.shadowBlur = 16
+    ctx.beginPath(); ctx.arc(zp.x, zp.y, 8, 0, Math.PI * 2)
+    ctx.fill(); ctx.stroke()
+    ctx.shadowBlur = 0
+    ctx.fillStyle = '#fff'
+    ctx.font = 'bold 11px Inter, sans-serif'
+    ctx.fillText('z(t)', zp.x + 12, zp.y - 4)
+
+    // Origin dot
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'
+    ctx.beginPath(); ctx.arc(CX, CY, 3, 0, Math.PI * 2); ctx.fill()
   }
 
   useEffect(() => {
     if (!playing) return
     const animate = () => {
-      timeRef.current += 0.025
+      timeRef.current += 0.022
       setT(timeRef.current)
       animRef.current = requestAnimationFrame(animate)
     }
@@ -187,100 +185,130 @@ export default function ComplexPlane() {
     return () => cancelAnimationFrame(animRef.current)
   }, [playing])
 
+  const legend = [
+    { color: '#E95D35', label: 'z(t)' },
+    { color: '#59a7fb', label: 'eⁱᵗ — círculo unitario' },
+    { color: '#59c383', label: 'z₀ — condición inicial' },
+    { color: '#F7B626', label: 't — ángulo' },
+  ]
+
   return (
-    <div className="viz-container">
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0', alignItems: 'stretch' }}>
+    <div className="viz-container" style={{ background: '#0F0F11', border: 'none' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch' }}>
         {/* Canvas */}
-        <div style={{ flex: '0 0 auto' }}>
+        <div style={{ flex: '0 0 auto', position: 'relative' }}>
           <canvas
             ref={canvasRef}
-            width={WIDTH}
-            height={HEIGHT}
+            width={W}
+            height={H}
             style={{ display: 'block', maxWidth: '100%' }}
           />
         </div>
 
-        {/* Controls panel */}
-        <div style={{ flex: 1, minWidth: 200, padding: '1.5rem', borderLeft: 'var(--border-thin)', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        {/* Right panel */}
+        <div style={{
+          flex: '1 1 200px',
+          padding: '1.5rem',
+          borderLeft: '1px solid rgba(255,255,255,0.07)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '1.5rem',
+          minWidth: 180,
+        }}>
+          {/* Formula */}
+          <div style={{
+            padding: '0.875rem 1rem',
+            background: 'rgba(233,93,53,0.1)',
+            borderLeft: '3px solid #E95D35',
+            fontFamily: 'monospace',
+            fontSize: '0.9rem',
+            color: '#fff',
+            lineHeight: 1.6,
+          }}>
+            z(t) = eⁱᵗ + (1+2i)·z₀
+          </div>
+
+          {/* z₀ sliders */}
           <div>
-            <p className="text-label" style={{ color: 'var(--color-muted)', marginBottom: '0.5rem' }}>
-              Función
-            </p>
-            <div style={{
-              padding: '0.75rem',
-              background: 'var(--color-bg)',
-              borderLeft: '3px solid var(--accent-orange)',
-              fontFamily: 'monospace',
-              fontSize: '0.85rem',
-              lineHeight: 1.5,
-            }}>
-              z(t) = e^(it) + (1+2i)·z₀
+            <div style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', marginBottom: '0.875rem' }}>
+              z₀ = {z0.re.toFixed(2)} + {z0.im.toFixed(2)}i
             </div>
+            {([['Re(z₀)', 're'], ['Im(z₀)', 'im']] as const).map(([lbl, key]) => (
+              <div key={key} style={{ marginBottom: '0.75rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
+                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)' }}>{lbl}</span>
+                  <span style={{ fontSize: '0.7rem', color: '#59c383', fontWeight: 600 }}>{z0[key].toFixed(2)}</span>
+                </div>
+                <input
+                  type="range" min="-1.5" max="1.5" step="0.05"
+                  value={z0[key]}
+                  onChange={e => setZ0(v => ({ ...v, [key]: parseFloat(e.target.value) }))}
+                  style={{ width: '100%', accentColor: '#59c383' }}
+                />
+              </div>
+            ))}
           </div>
 
+          {/* t slider */}
           <div>
-            <p className="text-label" style={{ color: 'var(--color-muted)', marginBottom: '0.75rem' }}>
-              Parámetro z₀ = {z0.re.toFixed(2)} + {z0.im.toFixed(2)}i
-            </p>
-            <label style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>Re(z₀)</label>
-            <input
-              type="range" min="-1.5" max="1.5" step="0.05"
-              value={z0.re}
-              onChange={e => setZ0(v => ({ ...v, re: parseFloat(e.target.value) }))}
-              style={{ width: '100%', marginBottom: '0.5rem' }}
-            />
-            <label style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>Im(z₀)</label>
-            <input
-              type="range" min="-1.5" max="1.5" step="0.05"
-              value={z0.im}
-              onChange={e => setZ0(v => ({ ...v, im: parseFloat(e.target.value) }))}
-              style={{ width: '100%' }}
-            />
-          </div>
-
-          <div>
-            <p className="text-label" style={{ color: 'var(--color-muted)', marginBottom: '0.5rem' }}>
-              t = {t.toFixed(2)} rad
-            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
+              <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)' }}>t</span>
+              <span style={{ fontSize: '0.7rem', color: '#F7B626', fontWeight: 600 }}>{t.toFixed(2)} rad</span>
+            </div>
             <input
               type="range" min="0" max="20" step="0.1"
               value={t}
               onChange={e => { setT(parseFloat(e.target.value)); timeRef.current = parseFloat(e.target.value) }}
-              style={{ width: '100%' }}
+              style={{ width: '100%', accentColor: '#F7B626' }}
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: 'auto' }}>
-            <button className={playing ? 'btn-outline' : 'btn-primary'} style={{ fontSize: '0.75rem', padding: '0.5rem 1rem' }}
+          {/* Buttons */}
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
               onClick={() => setPlaying(v => !v)}
+              style={{
+                padding: '0.6rem 1.1rem',
+                background: playing ? 'rgba(255,255,255,0.08)' : '#E95D35',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 3,
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                fontFamily: 'Inter, sans-serif',
+                letterSpacing: '0.04em',
+              }}
             >
-              {playing ? '⏸ Pausar' : '▶ Animar'}
+              {playing ? '⏸' : '▶ Animar'}
             </button>
-            <button className="btn-outline" style={{ fontSize: '0.75rem', padding: '0.5rem 1rem' }}
+            <button
               onClick={() => { setT(0); timeRef.current = 0; setPlaying(false) }}
+              style={{
+                padding: '0.6rem 1rem',
+                background: 'transparent',
+                color: 'rgba(255,255,255,0.4)',
+                border: '1px solid rgba(255,255,255,0.12)',
+                borderRadius: 3,
+                fontSize: '0.75rem',
+                cursor: 'pointer',
+                fontFamily: 'Inter, sans-serif',
+              }}
             >
-              ↺ Resetear
+              ↺
             </button>
           </div>
 
           {/* Legend */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {[
-              { color: '#E86D42', label: 'z(t) — posición actual' },
-              { color: '#84ADD8', label: 'e^(it) — círculo unitario' },
-              { color: '#8EB9A6', label: 'z₀ — condición inicial' },
-              { color: '#E9C94C', label: 't — ángulo en radianes' },
-            ].map(l => (
-              <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <div style={{ width: 10, height: 10, borderRadius: '50%', background: l.color, flexShrink: 0 }} />
-                <span className="text-caption">{l.label}</span>
+          <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {legend.map(l => (
+              <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: l.color, flexShrink: 0, boxShadow: `0 0 6px ${l.color}` }} />
+                <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', fontFamily: 'Inter, sans-serif' }}>{l.label}</span>
               </div>
             ))}
           </div>
         </div>
-      </div>
-      <div className="viz-caption">
-        <span className="text-caption">Figura 6.1 — Plano complejo · Trayectoria paramétrica de z(t)</span>
       </div>
     </div>
   )

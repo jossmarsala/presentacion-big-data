@@ -314,6 +314,69 @@
 .pp-step-body .katex { font-size: 0.95em; }
 .pp-step-body .katex-display { margin: 0.5rem 0; font-size: 0.88em; }
 
+/* ── Final slide next section action container ── */
+.pp-step-lower-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  margin-bottom: 1.25rem;
+}
+
+.pp-step-lower-top .pp-step-body {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.pp-next-section-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1.15rem;
+  background: transparent;
+  color: var(--pp-ink, #111111) !important;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.pp-next-section-btn:hover {
+  background: var(--pp-ink, #111111);
+  border-color: var(--pp-ink, #111111);
+  color: #FFFFFF !important;
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.pp-next-section-btn:active {
+  transform: scale(0.98) translateX(2px);
+}
+
+.pp-next-section-arrow {
+  display: inline-block;
+  font-size: 0.95em;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.pp-next-section-btn:hover .pp-next-section-arrow {
+  transform: translateX(3px);
+}
+
 /* ── Number + Title row (the big editorial line) ── */
 .pp-step-title-row {
   display: flex;
@@ -513,6 +576,7 @@
 .pp-step.pp-active-slide .pp-step-body         { animation: slideUpFade 0.8s var(--pp-ease-out) forwards; animation-delay: 0.25s; opacity: 0; }
 .pp-step.pp-active-slide .pp-step-num-circle   { animation: slideUpFade 0.9s var(--pp-ease-out) forwards; animation-delay: 0.35s; opacity: 0; }
 .pp-step.pp-active-slide .pp-step-heading      { animation: slideUpFade 0.9s var(--pp-ease-out) forwards; animation-delay: 0.42s; opacity: 0; }
+.pp-step.pp-active-slide .pp-next-section-btn  { animation: slideUpFade 0.85s var(--pp-ease-out) forwards; animation-delay: 0.45s; opacity: 0; }
 
 @keyframes slideUpFade {
   from { opacity: 0; transform: translateY(22px); }
@@ -572,5 +636,18 @@
 
   .pp-step-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pp-step-lower-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pp-next-section-btn {
+    align-self: flex-start;
+    padding: 0.4rem 0.95rem;
+    font-size: 0.7rem;
   }
 }

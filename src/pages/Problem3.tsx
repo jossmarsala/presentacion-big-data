@@ -1,626 +1,360 @@
-import { useState, useEffect, useRef, useCallback, Fragment } from 'react'
+import { Link } from 'react-router-dom'
 import ProblemPage from '../components/ProblemPage/ProblemPage'
-import MathBlock from '../components/MathBlock/MathBlock'
 
 const ACCENT = 'var(--accent-sage)'
-const ACCENT_HEX = '#83dd9cff'
+const C_SAGE = '#A8FF3E'
+const C_ORANGE = '#FF6B4A'
+const C_YELLOW = '#F5E642'
+const C_PINK = '#e77290'
+const C_BLUE = '#59a7fb'
 
 const theoryItems = [
-  'Lógica Proposicional',
-  'Algoritmos',
-  'Fuerza Bruta',
-  'Restricciones',
+  'Data Warehouse',
+  'Data Lake',
+  'Data Mart',
+  'Schema-on-write',
+  'Schema-on-read',
 ]
 
 const approach = (
   <>
     <p>
-      Primero identificamos las 3 restricciones del tablero: ninguna reina puede compartir fila, columna ni diagonal con otra. Elegimos Python como lenguaje de implementación por su claridad. Estructuramos el código en tres funciones: una para generar todas las permutaciones de columnas, otra para validar las reglas lógicas y una tercera para mostrar cada solución encontrada.
+      En un ecosistema Big Data existen diferentes enfoques para guardar la información según el <strong>nivel de procesamiento previo</strong> y el objetivo de análisis. Los tres modelos principales son el Data Warehouse, el Data Lake y el Data Mart.
     </p>
     <p>
-      Por el lado de la lógica proposicional, definimos <MathBlock formula="R_{i,j}" /> para indicar que hay una reina en la fila <em>i</em>, columna <em>j</em>. Para la primera consigna usamos <MathBlock formula="R_{3,3}" /> como caso concreto verdadero y a partir de él derivamos las proposiciones generales que rigen todo el tablero.
+      La diferencia clave entre ellos radica en cuándo se define la estructura de los datos (<em>schema-on-write</em> vs <em>schema-on-read</em>), el tipo de información que admiten y a qué perfiles de usuario están orientados. La elección del modelo correcto depende del volumen, variedad y propósito de los datos.
     </p>
   </>
 )
 
-// ─── STEP ANIMATIONS ──────────────────────────────────────────────────────────
-
 const KEYFRAMES = `
-  @keyframes fadeSlideUp   { from { opacity:0; transform:translateY(14px);  } to { opacity:1; transform:translateY(0);  } }
-  @keyframes fadeSlideRight{ from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:translateX(0);  } }
-  @keyframes drawLine      { from { stroke-dashoffset:600; } to { stroke-dashoffset:0; } }
-  @keyframes popIn         { from { transform:scale(0.6); opacity:0; } to { transform:scale(1); opacity:1; } }
-  @keyframes pulseGlow     { 0%,100%{opacity:0.55} 50%{opacity:1} }
-  @keyframes expandBar     { from { width:0; } to { width:var(--bar-w); } }
-
-  .fsu-1  { opacity:0; animation:fadeSlideUp    0.7s ease forwards 0.15s; }
-  .fsu-2  { opacity:0; animation:fadeSlideUp    0.7s ease forwards 0.4s;  }
-  .fsu-3  { opacity:0; animation:fadeSlideUp    0.7s ease forwards 0.65s; }
-  .fsu-4  { opacity:0; animation:fadeSlideUp    0.7s ease forwards 0.9s;  }
-  .fsr-1  { opacity:0; animation:fadeSlideRight 0.7s ease forwards 0.2s;  }
-  .fsr-2  { opacity:0; animation:fadeSlideRight 0.7s ease forwards 0.5s;  }
-  .fsr-3  { opacity:0; animation:fadeSlideRight 0.7s ease forwards 0.8s;  }
-  .pop-1  { opacity:0; animation:popIn          0.5s cubic-bezier(.175,.885,.32,1.275) forwards 0.3s;  }
-  .pop-2  { opacity:0; animation:popIn          0.5s cubic-bezier(.175,.885,.32,1.275) forwards 0.55s; }
-  .pop-3  { opacity:0; animation:popIn          0.5s cubic-bezier(.175,.885,.32,1.275) forwards 0.8s;  }
-  .dl-1   { stroke-dasharray:600; stroke-dashoffset:600; animation:drawLine 0.9s ease forwards 0.2s;  }
-  .dl-2   { stroke-dasharray:600; stroke-dashoffset:600; animation:drawLine 0.9s ease forwards 0.5s;  }
-  .dl-3   { stroke-dasharray:600; stroke-dashoffset:600; animation:drawLine 0.9s ease forwards 0.8s;  }
-  .dl-4   { stroke-dasharray:600; stroke-dashoffset:600; animation:drawLine 0.9s ease forwards 1.1s;  }
-  .pg     { animation:pulseGlow 2.4s ease-in-out infinite; }
+  @keyframes fadeSlideUp  { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes drawLine     { from { stroke-dashoffset: 800; } to { stroke-dashoffset: 0; } }
+  @keyframes beaconGlow   { 0% { r: 6px; opacity: 0.9; } 100% { r: 22px; opacity: 0; } }
+  @keyframes laserMove    { 0% { transform: translateX(0); opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateX(220px); opacity: 0; } }
+  .fsu-1 { opacity:0; animation:fadeSlideUp 0.6s ease forwards 0.1s; }
+  .fsu-2 { opacity:0; animation:fadeSlideUp 0.6s ease forwards 0.25s; }
+  .fsu-3 { opacity:0; animation:fadeSlideUp 0.6s ease forwards 0.4s; }
+  .fsu-4 { opacity:0; animation:fadeSlideUp 0.6s ease forwards 0.55s; }
+  .dl-anim { stroke-dasharray: 800; stroke-dashoffset: 800; animation: drawLine 1s ease forwards 0.3s; }
 `
-
-// ─── Step 1 — Chessboard + block visualisation ────────────────────────────────
-
-function BoardViz() {
-  const SZ = 42          // cell size
-  const OX = 90, OY = 18 // origin
-
-  // Queen at (3,3) → row index 2, col index 2
-  const QR = 2, QC = 2
-
-  // Center of the Queen's cell
-  const QX = OX + QC * SZ + SZ / 2
-  const QY = OY + QR * SZ + SZ / 2
-
-  // Diagonal 1 (slope = 1): x(t) = QX + t, y(t) = QY + t
-  const t1Min = Math.max(- (QC * SZ + SZ / 2), - (QR * SZ + SZ / 2))
-  const t1Max = Math.min((8 - QC) * SZ - SZ / 2, (8 - QR) * SZ - SZ / 2)
-  const d1x1 = QX + t1Min
-  const d1y1 = QY + t1Min
-  const d1x2 = QX + t1Max
-  const d1y2 = QY + t1Max
-
-  // Diagonal 2 (slope = -1): x(t) = QX + t, y(t) = QY - t
-  const t2Min = Math.max(- (QC * SZ + SZ / 2), (QR - 8) * SZ + SZ / 2)
-  const t2Max = Math.min((8 - QC) * SZ - SZ / 2, QR * SZ + SZ / 2)
-  const d2x1 = QX + t2Min
-  const d2y1 = QY - t2Min
-  const d2x2 = QX + t2Max
-  const d2y2 = QY - t2Max
-
-  const cells = Array.from({ length: 8 }, (_, r) =>
-    Array.from({ length: 8 }, (_, c) => {
-      const isQueen = r === QR && c === QC
-      const inRow = r === QR && !isQueen
-      const inCol = c === QC && !isQueen
-      const inDiag = Math.abs(r - QR) === Math.abs(c - QC) && !isQueen
-      return { r, c, isQueen, inRow, inCol, inDiag }
-    })
-  ).flat()
-
-  const fill = (cell: typeof cells[0]) => {
-    if (cell.isQueen) return ACCENT_HEX
-    if (cell.inRow) return 'rgba(168,255,62,0.12)'
-    if (cell.inCol) return 'rgba(168,255,62,0.12)'
-    if (cell.inDiag) return 'rgba(255,255,255,0.04)'
-    return 'none'
-  }
-
-  const stroke = (cell: typeof cells[0]) => {
-    if (cell.isQueen) return ACCENT_HEX
-    if (cell.inRow || cell.inCol) return 'rgba(168,255,62,0.35)'
-    return '#2a2a2a'
-  }
-
-  return (
-    <svg viewBox="0 0 800 380" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid meet">
-      <defs><style>{KEYFRAMES}</style></defs>
-
-      {/* Board */}
-      <g className="fsr-1">
-        {cells.map(cell => (
-          <rect
-            key={`${cell.r}-${cell.c}`}
-            x={OX + cell.c * SZ} y={OY + cell.r * SZ}
-            width={SZ - 1} height={SZ - 1}
-            fill={fill(cell)} stroke={stroke(cell)} strokeWidth="1"
-          />
-        ))}
-        {/* Queen symbol */}
-        <text x={OX + QC * SZ + SZ / 2} y={OY + QR * SZ + 29}
-          fill={ACCENT_HEX} fontSize="22" textAnchor="middle" fontFamily="Inter,sans-serif">♛</text>
-      </g>
-
-      {/* Row line */}
-      <line className="dl-1"
-        x1={OX} y1={OY + QR * SZ + SZ / 2}
-        x2={OX + 8 * SZ} y2={OY + QR * SZ + SZ / 2}
-        stroke={ACCENT_HEX} strokeWidth="1.5" strokeOpacity="0.7" />
-
-      {/* Col line */}
-      <line className="dl-2"
-        x1={OX + QC * SZ + SZ / 2} y1={OY}
-        x2={OX + QC * SZ + SZ / 2} y2={OY + 8 * SZ}
-        stroke={ACCENT_HEX} strokeWidth="1.5" strokeOpacity="0.7" />
-
-      {/* Diagonal 1 */}
-      <line className="dl-3"
-        x1={d1x1} y1={d1y1}
-        x2={d1x2} y2={d1y2}
-        stroke="#666" strokeWidth="1" />
-
-      {/* Diagonal 2 */}
-      <line className="dl-4"
-        x1={d2x1} y1={d2y1}
-        x2={d2x2} y2={d2y2}
-        stroke="#666" strokeWidth="1" />
-
-      {/* Proposition labels */}
-      <g className="fsu-3">
-        <text x={462} y={75} fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="Inter,sans-serif" fontWeight="800" letterSpacing="0.14em">BLOQUEO FILA 3</text>
-        <text x={462} y={105} fill="#eee" fontSize="18" fontFamily="'JetBrains Mono','Fira Code',monospace">R₃,₃→(¬R₃,₁∧…∧¬R₃,₈)</text>
-        <text x={462} y={165} fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="Inter,sans-serif" fontWeight="800" letterSpacing="0.14em">BLOQUEO COLUMNA 3</text>
-        <text x={462} y={195} fill="#eee" fontSize="18" fontFamily="'JetBrains Mono','Fira Code',monospace">R₃,₃→(¬R₁,₃∧…∧¬R₈,₃)</text>
-        <text x={462} y={255} fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="Inter,sans-serif" fontWeight="800" letterSpacing="0.14em">BLOQUEO DIAGONALES</text>
-        <text x={462} y={285} fill="#eee" fontSize="18" fontFamily="'JetBrains Mono','Fira Code',monospace">|i−k|=|j−l| → ¬(Rᵢ,ⱼ∧Rₖ,ₗ)</text>
-      </g>
-
-      <text x={400} y={372} fill="#444" fontSize="10" textAnchor="middle" fontFamily="Inter,sans-serif" letterSpacing="0.08em">
-        R₃,₃ VERDADERO — BLOQUEO DE FILA, COLUMNA Y AMBAS DIAGONALES
-      </text>
-    </svg>
-  )
-}
-
-// ─── Step 2 — General rules ───────────────────────────────────────────────────
-
-function RulesViz() {
-  const rules = [
-    {
-      tag: 'UNA REINA POR COLUMNA',
-      formula: 'Rᵢ,₁ ∧ Rᵢ,₂ ∧ Rᵢ,₃ ∧ … ∧ Rᵢ,₈',
-      note: 'Exactamente una reina en cada columna del tablero.',
-      color: ACCENT_HEX,
-      cls: 'fsu-1',
-    },
-    {
-      tag: 'SIN COMPARTIR FILA',
-      formula: '¬(Rᵢ,ⱼ ∧ Rₖ,ⱼ)   para todo i ≠ k',
-      note: 'Ningún par de reinas puede ocupar la misma fila.',
-      color: '#69b6dd',
-      cls: 'fsu-2',
-    },
-    {
-      tag: 'SIN COMPARTIR DIAGONAL',
-      formula: '¬(Rᵢ,ⱼ ∧ Rₖ,ₗ)   donde |i−k|=|j−l|',
-      note: 'Condición de diagonal: distancia en filas igual a distancia en columnas.',
-      color: '#e0a0ff',
-      cls: 'fsu-3',
-    },
-  ]
-  return (
-    <svg viewBox="0 0 800 380" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid meet">
-      <defs><style>{KEYFRAMES}</style></defs>
-
-      {rules.map((r, i) => {
-        const y = 60 + i * 108
-        return (
-          <g key={r.tag} className={r.cls}>
-            {/* Accent line */}
-            <line x1={60} y1={y} x2={60} y2={y + 68} stroke={r.color} strokeWidth="2.5" />
-            {/* Tag */}
-            <text x={80} y={y + 14} fill={r.color} fontSize="8.5" fontWeight="800" letterSpacing="0.16em" fontFamily="Inter,sans-serif">{r.tag}</text>
-            {/* Formula */}
-            <text x={80} y={y + 44} fill="#e8e8e8" fontSize="20" fontFamily="'JetBrains Mono','Fira Code',monospace" fontWeight="300">{r.formula}</text>
-            {/* Note */}
-            <text x={80} y={y + 66} fill="rgba(255,255,255,0.35)" fontSize="10" fontFamily="Inter,sans-serif">{r.note}</text>
-          </g>
-        )
-      })}
-
-      <text x={400} y={365} fill="#444" fontSize="10" textAnchor="middle" fontFamily="Inter,sans-serif" letterSpacing="0.08em">
-        REGLAS GENERALES — TABLERO 8×8
-      </text>
-    </svg>
-  )
-}
-
-// ─── Step 3 — Python code (3-column layout) ────────────────────────────────
-
-function CodeViz() {
-  const KW = ACCENT_HEX
-  const C_COMMENT = '#555'
-  const colStyle = (accent?: boolean): React.CSSProperties => ({
-    fontSize: '0.58rem',
-    lineHeight: 1.6,
-    color: '#888',
-    background: 'transparent',
-    borderLeft: `1.5px solid ${accent ? ACCENT_HEX : '#2a2a2a'}`,
-    paddingLeft: '0.8rem',
-    margin: 0,
-    fontFamily: "'JetBrains Mono','Fira Code','Menlo',monospace",
-    whiteSpace: 'pre-wrap',
-  })
-
-  return (
-    <div style={{
-      position: 'absolute', inset: 0,
-      display: 'grid', gridTemplateColumns: 'repeat(3,1fr)',
-      gap: '1.2rem', padding: '2.8rem 2.5rem 1rem',
-      overflow: 'hidden',
-    }}>
-      {/* Column 1 — probarTodas */}
-      <pre style={colStyle(true)}>
-        <span style={{ color: C_COMMENT }}># genera todos los tableros posibles{'\n'}</span>
-        <span style={{ color: KW }}>import</span>{' itertools\n\n'}
-        <span style={{ color: KW }}>def </span>
-        <span style={{ color: KW }}>probarTodas</span>{'():\n'}
-        {'    cols = [1,2,3,4,5,6,7,8]\n'}
-        {'    mezclas = itertools.permutations(cols)\n'}
-        {'    n = 0\n\n'}
-        {'    '}
-        <span style={{ color: KW }}>for</span>
-        {' mezcla '}
-        <span style={{ color: KW }}>in</span>
-        {' mezclas:\n'}
-        {'        reinas = {}\n'}
-        {'        '}
-        <span style={{ color: KW }}>for</span>
-        {' i '}
-        <span style={{ color: KW }}>in</span>
-        {' range(8):\n'}
-        {'            reinas[i+1] = mezcla[i]\n\n'}
-        {'        '}
-        <span style={{ color: KW }}>if</span>
-        {' resolver(reinas):\n'}
-        {'            n += 1\n'}
-        {'            mostrarTablero(reinas, n)\n'}
-      </pre>
-
-      {/* Column 2 — resolver */}
-      <pre style={colStyle()}>
-        <span style={{ color: C_COMMENT }}># valida restricciones lógicas{'\n'}</span>
-        <span style={{ color: KW }}>def </span>
-        <span style={{ color: KW }}>resolver</span>
-        {'(pos: dict):\n'}
-        {'    '}
-        <span style={{ color: KW }}>for</span>
-        {' f1 '}
-        <span style={{ color: KW }}>in</span>
-        {' pos:\n'}
-        {'        c1 = pos[f1]\n'}
-        {'        '}
-        <span style={{ color: KW }}>for</span>
-        {' f2 '}
-        <span style={{ color: KW }}>in</span>
-        {' pos:\n'}
-        {'            c2 = pos[f2]\n'}
-        {'            '}
-        <span style={{ color: KW }}>if</span>
-        {' f1 != f2:\n'}
-        {'                '}
-        <span style={{ color: KW }}>if</span>
-        {' c1 == c2:\n'}
-        {'                    '}
-        <span style={{ color: KW }}>return</span>
-        <span style={{ color: '#ccc' }}>{' False'}</span>
-        {'\n                '}
-        <span style={{ color: KW }}>if</span>
-        {' c1+f1==c2+f2:\n'}
-        {'                    '}
-        <span style={{ color: KW }}>return</span>
-        <span style={{ color: '#ccc' }}>{' False'}</span>
-        {'\n                '}
-        <span style={{ color: KW }}>if</span>
-        {' c1-f1==c2-f2:\n'}
-        {'                    '}
-        <span style={{ color: KW }}>return</span>
-        <span style={{ color: '#ccc' }}>{' False'}</span>
-        {'\n    '}
-        <span style={{ color: KW }}>return</span>
-        <span style={{ color: KW }}>{' True'}</span>
-      </pre>
-
-      {/* Column 3 — mostrarTablero */}
-      <pre style={colStyle()}>
-        <span style={{ color: C_COMMENT }}># imprime el tablero en consola{'\n'}</span>
-        <span style={{ color: KW }}>def </span>
-        <span style={{ color: KW }}>mostrarTablero</span>
-        {'(pos, n):\n'}
-        {'    print(f"\\n--- SOLUCIÓN N° {n} ---")\n'}
-        {'    '}
-        <span style={{ color: KW }}>for</span>
-        {' fila '}
-        <span style={{ color: KW }}>in</span>
-        {' range(1, 9):\n'}
-        {'        linea = ""\n'}
-        {'        '}
-        <span style={{ color: KW }}>for</span>
-        {' col '}
-        <span style={{ color: KW }}>in</span>
-        {' range(1, 9):\n'}
-        {'            '}
-        <span style={{ color: KW }}>if</span>
-        {' pos[fila] == col:\n'}
-        {'                linea += "[♛]"\n'}
-        {'            '}
-        <span style={{ color: KW }}>else</span>
-        {':\n'}
-        {'                linea += "[ ]"\n'}
-        {'        print(linea)\n'}
-      </pre>
-    </div>
-  )
-}
-
-// ─── Step 4 — Interactive Board Grid Simulator ────────────────────────────────
-
-// 3 invalid permutations + 3 valid solutions (verified)
-const BOARDS: { cols: number[]; valid: boolean }[] = [
-  { cols: [0, 1, 2, 3, 4, 5, 6, 7], valid: false }, // diagonal — obvious conflict
-  { cols: [0, 2, 4, 6, 1, 3, 5, 7], valid: false }, // conflict
-  { cols: [0, 3, 6, 4, 1, 7, 5, 2], valid: false }, // conflict
-  { cols: [0, 4, 7, 5, 2, 6, 1, 3], valid: true  }, // known solution
-  { cols: [0, 5, 7, 2, 6, 3, 1, 4], valid: true  }, // known solution
-  { cols: [1, 3, 5, 7, 2, 0, 6, 4], valid: true  }, // known solution
-]
-
-// Find the two conflicting rows in an invalid board
-function findConflict(cols: number[]): [number, number] {
-  for (let i = 0; i < 8; i++) {
-    for (let j = i + 1; j < 8; j++) {
-      if (cols[i] === cols[j] || Math.abs(cols[i] - cols[j]) === Math.abs(i - j)) {
-        return [i, j]
-      }
-    }
-  }
-  return [-1, -1]
-}
-
-function SimulatorViz() {
-  const [tick, setTick] = useState(-1)
-  const [running, setRunning] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-
-  const stop = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current)
-    timerRef.current = null
-    setRunning(false)
-  }, [])
-
-  const TOTAL_TICKS = BOARDS.length * 14
-
-  const play = useCallback(() => {
-    if (tick >= TOTAL_TICKS) {
-      setTick(-1)
-      setTimeout(() => setRunning(true), 50)
-      return
-    }
-    setRunning(true)
-  }, [tick, TOTAL_TICKS])
-
-  useEffect(() => {
-    if (running) {
-      timerRef.current = setInterval(() => {
-        setTick(prev => {
-          const next = prev + 1
-          if (next >= TOTAL_TICKS) {
-            stop()
-            return next
-          }
-          return next
-        })
-      }, 100) // 100ms per tick for fast animation
-    }
-    return () => { if (timerRef.current) clearInterval(timerRef.current) }
-  }, [running, stop, TOTAL_TICKS])
-
-  useEffect(() => {
-    if (tick >= TOTAL_TICKS && running) stop()
-  }, [tick, running, stop, TOTAL_TICKS])
-
-  const isDone = tick >= TOTAL_TICKS && !running
-
-  const SZ = 12
-
-  function MiniBoard({ board, tickOffset }: {
-    board: typeof BOARDS[0]
-    tickOffset: number
-  }) {
-    const boardTick = tick - tickOffset
-    const isRevealed = boardTick >= 0
-    // Queens placed: starts at tick 3, places 1 per tick, max 8
-    const queensPlaced = isRevealed ? Math.min(8, Math.max(0, boardTick - 2)) : 0
-    const showValidation = isRevealed && boardTick >= 11
-
-    const [r1, r2] = (!board.valid && showValidation) ? findConflict(board.cols) : [-1, -1]
-
-    const queenFill = (row: number) => {
-      if (!showValidation) return ACCENT_HEX
-      if (!board.valid && (row === r1 || row === r2)) return '#ff4444'
-      if (board.valid) return '#000'
-      return ACCENT_HEX
-    }
-
-    const cellFill = (row: number, col: number) => {
-      const isQueen = board.cols[row] === col && row < queensPlaced
-      if (showValidation && !board.valid && (row === r1 || row === r2)) {
-        return isQueen ? '#ff4444' : 'rgba(255,68,68,0.1)'
-      }
-      if (showValidation && board.valid && isQueen) return ACCENT_HEX
-      return 'none'
-    }
-
-    const cellStroke = (row: number, col: number) => {
-      const isQueen = board.cols[row] === col && row < queensPlaced
-      if (showValidation && !board.valid && (row === r1 || row === r2)) return isQueen ? '#ff4444' : 'rgba(255,68,68,0.3)'
-      if (showValidation && board.valid) return isQueen ? ACCENT_HEX : 'rgba(168,255,62,0.15)'
-      return '#222'
-    }
-
-    const boardSize = 8 * SZ
-    const badge = showValidation ? (board.valid ? ACCENT_HEX : '#ff4444') : '#555'
-
-    return (
-      <div style={{
-        opacity: isRevealed ? 1 : 0,
-        transform: isRevealed ? 'scale(1)' : 'scale(0.88)',
-        transition: 'opacity 0.35s ease, transform 0.35s ease',
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-      }}>
-        <div style={{
-          fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.1em',
-          color: badge, fontFamily: 'Inter,sans-serif',
-          opacity: isRevealed ? 1 : 0,
-          transition: 'color 0.2s ease',
-        }}>
-          {showValidation ? (board.valid ? '✓ SOLUCIÓN' : '✗ CONFLICTO') : 'PROBANDO...'}
-        </div>
-        <svg width={boardSize + 2} height={boardSize + 2} viewBox={`0 0 ${boardSize + 2} ${boardSize + 2}`}>
-          {Array.from({ length: 8 }, (_, r) =>
-            Array.from({ length: 8 }, (_, c) => (
-              <rect
-                key={`${r}-${c}`}
-                x={1 + c * SZ} y={1 + r * SZ}
-                width={SZ - 1} height={SZ - 1}
-                fill={cellFill(r, c)}
-                stroke={cellStroke(r, c)}
-                strokeWidth="0.7"
-                style={{ transition: 'all 0.2s ease' }}
-              />
-            ))
-          )}
-          {Array.from({ length: 8 }, (_, r) => {
-            const isPlaced = r < queensPlaced
-            return (
-              <text
-                key={r}
-                x={1 + board.cols[r] * SZ + SZ / 2}
-                y={1 + r * SZ + SZ - 2}
-                textAnchor="middle"
-                fontSize={SZ * 0.72}
-                fill={queenFill(r)}
-                opacity={isPlaced ? 1 : 0}
-                style={{ transition: 'opacity 0.1s ease, fill 0.2s ease' }}
-              >♛</text>
-            )
-          })}
-          <rect x={0.5} y={0.5} width={boardSize + 1} height={boardSize + 1}
-            fill="none" stroke={showValidation ? (board.valid ? 'rgba(168,255,62,0.3)' : 'rgba(255,68,68,0.25)') : '#333'}
-            strokeWidth="1" style={{ transition: 'stroke 0.2s ease' }} />
-        </svg>
-      </div>
-    )
-  }
-
-  return (
-    <div style={{
-      position: 'absolute', inset: 0,
-      display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center',
-      gap: '1.4rem', padding: '1.5rem 2rem',
-    }}>
-      <div style={{ display: 'flex', width: '100%', justifyContent: 'space-around', maxWidth: 580 }}>
-        <span style={{ fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.14em', color: 'rgba(255,68,68,0.55)', fontFamily: 'Inter,sans-serif' }}>
-          TABLEROS DESCARTADOS
-        </span>
-        <span style={{ fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.14em', color: 'rgba(168,255,62,0.55)', fontFamily: 'Inter,sans-serif' }}>
-          SOLUCIONES VÁLIDAS
-        </span>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem' }}>
-        {BOARDS.map((board, i) => (
-          <Fragment key={i}>
-            {i === 3 && (
-              <div style={{ width: 1, height: 120, background: 'rgba(255,255,255,0.07)', margin: '0 0.4rem' }} />
-            )}
-            <MiniBoard board={board} tickOffset={i * 14} />
-          </Fragment>
-        ))}
-      </div>
-
-      <button
-        onClick={running ? stop : play}
-        style={{
-          padding: '0.5rem 2rem',
-          background: running ? 'rgba(255,68,68,0.08)' : 'rgba(168,255,62,0.08)',
-          border: `1px solid ${running ? '#ff444455' : ACCENT_HEX + '55'}`,
-          borderRadius: 8,
-          color: running ? '#ff4444' : isDone ? 'rgba(168,255,62,0.6)' : ACCENT_HEX,
-          fontFamily: 'Inter,sans-serif', fontWeight: 800,
-          fontSize: '0.65rem', letterSpacing: '0.12em',
-          cursor: 'pointer', transition: 'all 0.2s ease',
-        }}
-      >
-        {running ? '⏸ PAUSAR' : isDone ? '↺ REINICIAR' : '▶ EJECUTAR'}
-      </button>
-    </div>
-  )
-}
-
-
-
-// ─── Resolution ───────────────────────────────────────────────────────────────
 
 const resolution = (
   <>
-    {/* ── PASO 01 — Restricciones: R(3,3) verdadero ── */}
+    {/* ── PASO 01: Data Warehouse ── */}
     <div className="pp-step">
-      <div className="pp-step-anim-rect" style={{ background: '#080f08', position: 'relative', overflow: 'hidden' }}>
-        <p className="pp-step-category">Lógica Proposicional</p>
-        <BoardViz />
+      <div className="pp-step-anim-rect" style={{ background: '#08100a', position: 'relative', overflow: 'hidden' }}>
+        <p className="pp-step-category">Modelo 01 · Data Warehouse</p>
+        <svg viewBox="0 0 800 380" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <style>{KEYFRAMES}</style>
+            <linearGradient id="dwGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="rgba(168,255,62,0.1)" />
+              <stop offset="100%" stopColor={C_SAGE} />
+            </linearGradient>
+          </defs>
+
+          {/* Element 1: Fuentes Operacionales (Inputs) */}
+          <g className="fsu-1">
+            {[
+              { name: 'ERP · Finanzas', y: 125 },
+              { name: 'CRM · Clientes', y: 185 },
+              { name: 'POS · Ventas', y: 245 },
+            ].map((src) => (
+              <g key={src.name}>
+                <rect x="60" y={src.y - 16} width="145" height="32" rx="6" fill="rgba(255,255,255,0.025)" stroke={C_SAGE} strokeWidth="1" strokeOpacity="0.4" />
+                <circle cx="78" cy={src.y} r={4} fill={C_SAGE} />
+                <text x="94" y={src.y + 4} fill="#fff" fontSize="10" fontWeight="700" fontFamily="Inter,sans-serif">
+                  {src.name}
+                </text>
+                <line x1="205" y1={src.y} x2="285" y2="185" stroke={C_SAGE} strokeWidth="1.5" strokeDasharray="4,4" strokeOpacity="0.35" />
+              </g>
+            ))}
+          </g>
+
+          {/* Element 2: Schema-on-Write Blueprint Gate (Filtro Estricto de Esquema) */}
+          <g className="fsu-2">
+            <rect x="285" y="105" width="140" height="160" rx="8" fill="rgba(168,255,62,0.04)" stroke={C_SAGE} strokeWidth="1.5" strokeDasharray="3,3" />
+            <rect x="285" y="105" width="140" height="26" rx="6" fill="rgba(168,255,62,0.15)" />
+            <text x="355" y="122" fill={C_SAGE} fontSize="9" fontWeight="900" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.06em">
+              ESQUEMA PREVIO
+            </text>
+            {/* Table schema skeleton */}
+            {[
+              { col: 'ID_CLIENTE', y: 142 },
+              { col: 'FECHA_COMPRA', y: 168 },
+              { col: 'MONTO_TOTAL', y: 194 },
+              { col: 'CATEGORÍA', y: 220 },
+            ].map((c) => (
+              <g key={c.col}>
+                <rect x="297" y={c.y} width="116" height="20" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                <text x="355" y={c.y + 14} fill="rgba(255,255,255,0.75)" fontSize="8" fontWeight="700" fontFamily="Inter,sans-serif" textAnchor="middle">
+                  {c.col}
+                </text>
+              </g>
+            ))}
+            <text x="355" y="284" fill={C_SAGE} fontSize="9.5" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle">
+              Schema-on-Write
+            </text>
+          </g>
+
+          {/* Element 3: Data Warehouse Central Repository (Clean Vault) */}
+          <g className="fsu-3">
+            <line x1="425" y1="185" x2="480" y2="185" stroke={C_SAGE} strokeWidth="2" />
+            <rect x="480" y="105" width="240" height="160" rx="10" fill="rgba(255,255,255,0.03)" stroke={C_SAGE} strokeWidth="2" />
+            <text x="600" y="135" fill={C_SAGE} fontSize="14" fontWeight="900" fontFamily="Inter,sans-serif" textAnchor="middle">
+              DATA WAREHOUSE
+            </text>
+            <text x="600" y="152" fill="rgba(255,255,255,0.5)" fontSize="9" fontWeight="700" fontFamily="Inter,sans-serif" textAnchor="middle">
+              Repositorio Central Corporativo
+            </text>
+            
+            {/* Relational Table Mockup */}
+            <rect x="505" y="165" width="190" height="42" rx="4" fill="rgba(168,255,62,0.08)" stroke={C_SAGE} strokeWidth="1" strokeOpacity="0.5" />
+            <line x1="565" y1="165" x2="565" y2="207" stroke="rgba(168,255,62,0.3)" />
+            <line x1="635" y1="165" x2="635" y2="207" stroke="rgba(168,255,62,0.3)" />
+            <line x1="505" y1="179" x2="695" y2="179" stroke="rgba(168,255,62,0.3)" />
+            <text x="600" y="222" fill="#fff" fontSize="8.5" fontWeight="700" fontFamily="Inter,sans-serif" textAnchor="middle">
+              100% Datos Estructurados (SQL)
+            </text>
+            
+            <text x="600" y="250" fill={C_SAGE} fontSize="10" fontWeight="900" fontFamily="Inter,sans-serif" textAnchor="middle">
+              → Consultas BI & Dashboards
+            </text>
+          </g>
+
+          {/* Element 4: Clarifying Architecture Rule Badge */}
+          <g className="fsu-4">
+            <rect x="230" y="55" width="340" height="32" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+            <text x="400" y="75" fill="rgba(255,255,255,0.85)" fontSize="9.5" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.08em">
+              REGLA: DEFINIR ESQUEMA ANTES DE GUARDAR
+            </text>
+          </g>
+        </svg>
       </div>
       <div className="pp-step-lower">
         <div className="pp-step-body">
-          <p>Con <strong>R₃,₃ verdadero</strong> bloqueamos la fila 3 completa, la columna 3 completa y ambas diagonales que pasan por (3,3). Ninguna otra reina puede ocupar esas posiciones. La condición de diagonal se cumple cuando la distancia entre filas es exactamente igual a la distancia entre columnas: <strong>|i−k| = |j−l|</strong>.</p>
+          <p>
+            Los <strong>Data Warehouses</strong> son repositorios centralizados diseñados para almacenar exclusivamente datos estructurados, ya limpiados y organizados para su análisis. Utilizan un enfoque <em>schema-on-write</em>: la estructura se define strictly antes de cargar los datos. Son la herramienta ideal para analistas de negocio que necesitan consultas rápidas y confiables.
+          </p>
         </div>
         <div className="pp-step-title-row">
           <div className="pp-step-num-col"><span className="pp-step-num-circle">Paso 01</span></div>
-          <div className="pp-step-content"><h3 className="pp-step-heading">Restricciones: reina en (3,3)</h3></div>
+          <div className="pp-step-content"><h3 className="pp-step-heading">Data Warehouse</h3></div>
         </div>
       </div>
     </div>
 
-    {/* ── PASO 02 — Reglas Generales ── */}
+    {/* ── PASO 02: Data Lake ── */}
     <div className="pp-step">
-      <div className="pp-step-anim-rect" style={{ background: '#08100a', position: 'relative', overflow: 'hidden' }}>
-        <p className="pp-step-category">Lógica Proposicional</p>
-        <RulesViz />
+      <div className="pp-step-anim-rect" style={{ background: '#08100e', position: 'relative', overflow: 'hidden' }}>
+        <p className="pp-step-category">Modelo 02 · Data Lake</p>
+        <svg viewBox="0 0 800 380" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <style>{KEYFRAMES}</style>
+            <radialGradient id="lakeGlowNew" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={C_ORANGE} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={C_ORANGE} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          {/* Element 1: Multi-Format Inflow Vectors (Any format) */}
+          <g className="fsu-1">
+            {[
+              { fmt: 'Video / Audio', y: 120 },
+              { fmt: 'JSON / Logs', y: 185 },
+              { fmt: 'Tablas CSV', y: 250 },
+            ].map((d, i) => (
+              <g key={d.fmt}>
+                <rect x="90" y={d.y - 15} width="120" height="30" rx="6" fill="rgba(255,255,255,0.025)" stroke={C_ORANGE} strokeWidth="1" strokeOpacity="0.35" />
+                <text x="150" y={d.y + 4} fill="rgba(255,255,255,0.8)" fontSize="9.5" fontWeight="700" fontFamily="Inter,sans-serif" textAnchor="middle">
+                  {d.fmt}
+                </text>
+                <line x1="210" y1={d.y} x2="330" y2="185" stroke={C_ORANGE} strokeWidth="1.5" strokeOpacity="0.4" strokeDasharray="4,4" className={`fsu-${i + 1}`} />
+              </g>
+            ))}
+          </g>
+
+          {/* Element 2: Deep Reservoir Basin Lake */}
+          <g className="fsu-2">
+            <ellipse cx="440" cy="185" rx="140" ry="75" fill="url(#lakeGlowNew)" />
+            <ellipse cx="440" cy="185" rx="130" ry="70" fill="none" stroke={C_ORANGE} strokeWidth="1.5" strokeOpacity="0.4" />
+            <ellipse cx="440" cy="185" rx="80" ry="40" fill="rgba(255,107,74,0.05)" stroke={C_ORANGE} strokeWidth="1" strokeOpacity="0.3" />
+            <text x="440" y="180" fill={C_ORANGE} fontSize="13" fontWeight="900" fontFamily="Inter,sans-serif" textAnchor="middle">
+              DATA LAKE
+            </text>
+            <text x="440" y="198" fill="rgba(255,255,255,0.45)" fontSize="8.5" fontWeight="700" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.06em">
+              DATOS CRUDOS
+            </text>
+          </g>
+
+          {/* Element 3: Dynamic Schema-on-Read Query Laser */}
+          <g className="fsu-3">
+            <line x1="570" y1="185" x2="690" y2="185" stroke={C_ORANGE} strokeWidth="3" strokeLinecap="round" />
+            <circle cx="690" cy="185" r="5" fill="#fff" />
+            <text x="630" y="168" fill={C_ORANGE} fontSize="9" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle">
+              SCHEMA-ON-READ
+            </text>
+            <text x="630" y="210" fill="rgba(255,255,255,0.4)" fontSize="8" fontFamily="Inter,sans-serif" textAnchor="middle">
+              Estructura al consultar
+            </text>
+          </g>
+
+          {/* Element 4: Capacity & Governance Status Badge */}
+          <g className="fsu-4">
+            <rect x="250" y="60" width="300" height="32" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+            <text x="400" y="80" fill="rgba(255,255,255,0.85)" fontSize="9.5" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.1em">
+              ESCALA PETABYTE · FORMATO ORIGINAL
+            </text>
+          </g>
+        </svg>
       </div>
       <div className="pp-step-lower">
         <div className="pp-step-body">
-          <p><strong>Regla 1:</strong> Exactamente una reina por columna — todas las combinaciones de fila deben cubrir las 8 columnas.</p>
-          <p><strong>Reglas 2 y 3:</strong> Para todo par de posiciones distintas donde <strong>i ≠ k</strong>, las reinas no pueden compartir fila. Y para todo par donde <strong>i−j = k−l</strong> o <strong>i+j = k+l</strong>, tampoco pueden compartir diagonal.</p>
+          <p>
+            Los <strong>Data Lakes</strong> almacenan los datos en su formato original o "crudo", admitiendo información estructurada, semiestructurada y no estructurada. Emplean un modelo <em>schema-on-read</em>: la estructura se define recién cuando los datos van a ser leídos. Su mayor riesgo: sin buena gobernanza, puede convertirse en un <em>data swamp</em> del que es imposible extraer valor.
+          </p>
         </div>
         <div className="pp-step-title-row">
           <div className="pp-step-num-col"><span className="pp-step-num-circle">Paso 02</span></div>
-          <div className="pp-step-content"><h3 className="pp-step-heading">Reglas Generales del Tablero</h3></div>
+          <div className="pp-step-content"><h3 className="pp-step-heading">Data Lake</h3></div>
         </div>
       </div>
     </div>
 
-    {/* ── PASO 03 — Implementación Python ── */}
+    {/* ── PASO 03: Data Mart ── */}
     <div className="pp-step">
-      <div className="pp-step-anim-rect" style={{ background: '#0a0a0a', position: 'relative', overflow: 'hidden' }}>
-        <p className="pp-step-category">Resolución Algorítmica · Python</p>
-        <CodeViz />
+      <div className="pp-step-anim-rect" style={{ background: '#0a0c08', position: 'relative', overflow: 'hidden' }}>
+        <p className="pp-step-category">Modelo 03 · Data Mart</p>
+        <svg viewBox="0 0 800 380" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid meet">
+          <defs><style>{KEYFRAMES}</style></defs>
+
+          {/* Element 1: Central Corporate Warehouse Source (DW) */}
+          <g className="fsu-1">
+            <rect x="100" y="125" width="160" height="120" rx="8" fill="rgba(168,255,62,0.03)" stroke={C_SAGE} strokeWidth="1.5" />
+            <text x="180" y="175" fill={C_SAGE} fontSize="12" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle">
+              Data Warehouse
+            </text>
+            <text x="180" y="195" fill="rgba(255,255,255,0.4)" fontSize="8.5" fontFamily="Inter,sans-serif" textAnchor="middle">
+              Repositorio Global
+            </text>
+          </g>
+
+          {/* Element 2: 3 Departmental Laser Branch Rays */}
+          <g className="fsu-2">
+            <line x1="260" y1="185" x2="480" y2="120" stroke={C_YELLOW} strokeWidth="1.5" strokeDasharray="4,4" />
+            <line x1="260" y1="185" x2="480" y2="185" stroke={C_PINK} strokeWidth="1.5" strokeDasharray="4,4" />
+            <line x1="260" y1="185" x2="480" y2="250" stroke={C_ORANGE} strokeWidth="1.5" strokeDasharray="4,4" />
+          </g>
+
+          {/* Element 3: 3 Specialized Departmental Mart Nodes */}
+          <g className="fsu-3">
+            {[
+              { name: 'Finanzas', sub: 'Contabilidad & ROI', y: 120, col: C_YELLOW },
+              { name: 'Marketing', sub: 'Campañas & Clientes', y: 185, col: C_PINK },
+              { name: 'Ventas (OLAP)', sub: 'Cubo de Conversión', y: 250, col: C_ORANGE },
+            ].map((mart) => (
+              <g key={mart.name}>
+                <rect x="480" y={mart.y - 20} width="190" height="40" rx="6" fill="rgba(255,255,255,0.025)" stroke={mart.col} strokeWidth="1.5" />
+                <circle cx="505" cy={mart.y} r={4} fill={mart.col} />
+                <text x="525" y={mart.y - 2} fill={mart.col} fontSize="10.5" fontWeight="800" fontFamily="Inter,sans-serif">
+                  {mart.name}
+                </text>
+                <text x="525" y={mart.y + 11} fill="rgba(255,255,255,0.4)" fontSize="8" fontFamily="Inter,sans-serif">
+                  {mart.sub}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          {/* Element 4: Scope & Specialization Paradigm Badge */}
+          <g className="fsu-4">
+            <rect x="250" y="60" width="300" height="32" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+            <text x="400" y="80" fill="rgba(255,255,255,0.85)" fontSize="9.5" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.1em">
+              SUBCONJUNTOS ORIENTADOS POR ÁREA
+            </text>
+          </g>
+        </svg>
       </div>
       <div className="pp-step-lower">
         <div className="pp-step-body">
-          <p><strong>probarTodas()</strong> genera todas las permutaciones de columnas (8! = 40.320 tableros candidatos). <strong>resolver()</strong> aplica las restricciones lógicas, descartando al instante cualquier configuración inválida. <strong>mostrarTablero()</strong> imprime en consola cada solución encontrada.</p>
+          <p>
+            Los <strong>Data Marts</strong> funcionan como un subconjunto de un Data Warehouse, enfocados exclusivamente en un área, departamento o equipo específico (como Finanzas o Marketing). Permiten realizar consultas sumamente rápidas y enfocadas para las necesidades puntuales de un equipo. Su limitación: el alcance reducido no permite una visión global de la empresa.
+          </p>
         </div>
         <div className="pp-step-title-row">
           <div className="pp-step-num-col"><span className="pp-step-num-circle">Paso 03</span></div>
-          <div className="pp-step-content"><h3 className="pp-step-heading">Implementación en Python</h3></div>
+          <div className="pp-step-content"><h3 className="pp-step-heading">Data Mart</h3></div>
         </div>
       </div>
     </div>
 
-    {/* ── PASO 04 — Simulador interactivo ── */}
+    {/* ── PASO 04: Comparación de Modelos ── */}
     <div className="pp-step">
-      <div className="pp-step-anim-rect" style={{ background: '#07100a', position: 'relative', overflow: 'hidden' }}>
-        <p className="pp-step-category">Simulación del Algoritmo · Interactivo</p>
-        <SimulatorViz />
+      <div className="pp-step-anim-rect" style={{ background: '#07090c', position: 'relative', overflow: 'hidden' }}>
+        <p className="pp-step-category">Comparación · Ecosistema de Almacenamiento</p>
+        <svg viewBox="0 0 800 380" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid meet">
+          <defs><style>{KEYFRAMES}</style></defs>
+
+          {/* Element 1: Inter-Tier Evolution Pipeline Rail */}
+          <line x1="140" y1="185" x2="660" y2="185" stroke="rgba(255,255,255,0.08)" strokeWidth="6" strokeLinecap="round" />
+          <line x1="140" y1="185" x2="660" y2="185" stroke="rgba(89,167,251,0.5)" strokeWidth="2" strokeLinecap="round" className="dl-anim" />
+
+          {/* Element 2: 3 Storage Model Archetype Pillars */}
+          {[
+            { name: 'Data Lake', tag: 'CRUDO · TODO FORMATO', sub: 'Schema-on-read · Científicos', col: C_ORANGE, x: 140 },
+            { name: 'Data Warehouse', tag: 'ESTRUCTURADO · EMPRESA', sub: 'Schema-on-write · BI Corporativo', col: C_SAGE, x: 400 },
+            { name: 'Data Mart', tag: 'DEPARTAMENTAL · ÁREA', sub: 'Consultas Rápidas · Equipos', col: C_YELLOW, x: 660 },
+          ].map((m, i) => (
+            <g key={m.name} className={`fsu-${i + 1}`}>
+              <rect x={m.x - 85} y={120} width={170} height={130} rx="8" fill="rgba(255,255,255,0.025)" stroke={m.col} strokeWidth="1.5" strokeOpacity="0.6" />
+              <circle cx={m.x} cy={145} r={5} fill={m.col} />
+              <text x={m.x} y={170} fill={m.col} fontSize="12" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle">
+                {m.name}
+              </text>
+              <text x={m.x} y={192} fill="#fff" fontSize="8" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.05em">
+                {m.tag}
+              </text>
+              <text x={m.x} y={218} fill="rgba(255,255,255,0.4)" fontSize="8" fontFamily="Inter,sans-serif" textAnchor="middle">
+                {m.sub}
+              </text>
+            </g>
+          ))}
+
+          {/* Element 3: Directional Flow Arrows between models */}
+          <g className="fsu-2">
+            <text x="270" y="190" fill="rgba(255,255,255,0.3)" fontSize="16" fontFamily="Inter,sans-serif" textAnchor="middle">
+              →
+            </text>
+            <text x="530" y="190" fill="rgba(255,255,255,0.3)" fontSize="16" fontFamily="Inter,sans-serif" textAnchor="middle">
+              →
+            </text>
+          </g>
+
+          {/* Element 4: Complementarity Strategic Badge */}
+          <g className="fsu-4">
+            <rect x="250" y="60" width="300" height="32" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+            <text x="400" y="80" fill={C_BLUE} fontSize="9.5" fontWeight="800" fontFamily="Inter,sans-serif" textAnchor="middle" letterSpacing="0.1em">
+              MODELO HÍBRIDO COMPLEMENTARIO
+            </text>
+          </g>
+        </svg>
       </div>
       <div className="pp-step-lower">
-        <div className="pp-step-body">
-          <p>El sistema prueba permutaciones de columnas: cuando detecta que dos reinas se amenazan las <strong>descarta en rojo</strong> (Fail Fast), y cuando el tablero es válido lo <strong>marca en verde</strong>. En la práctica, de 40.320 tableros posibles solo <strong>92 son soluciones</strong>.</p>
+        <div className="pp-step-lower-top">
+          <div className="pp-step-body">
+            <p>
+              Los tres modelos se complementan. En la práctica, las organizaciones suelen combinarlos: un <strong>Data Lake</strong> como repositorio central de datos crudos, un <strong>Data Warehouse</strong> para análisis estructurado de negocio, y <strong>Data Marts</strong> para las necesidades específicas de cada equipo.
+            </p>
+          </div>
+          <Link to="/problema/4" className="pp-next-section-btn">
+            <span>Siguiente sección</span>
+            <span className="pp-next-section-arrow" aria-hidden="true">→</span>
+          </Link>
         </div>
         <div className="pp-step-title-row">
           <div className="pp-step-num-col"><span className="pp-step-num-circle">Paso 04</span></div>
-          <div className="pp-step-content"><h3 className="pp-step-heading">Simulación del Algoritmo</h3></div>
+          <div className="pp-step-content"><h3 className="pp-step-heading">Comparación de Modelos</h3></div>
         </div>
       </div>
     </div>
@@ -631,10 +365,11 @@ export default function Problem3() {
   return (
     <ProblemPage
       number="03"
-      subject="Lógica Computacional"
-      title={<>Problema de las Ocho Reinas</>}
-      question="¿Cómo podemos colocar ocho damas en un tablero de ajedrez, de manera que no se amenacen entre ellas?"
-      heroBackground="#1a2018"
+      subject="Almacenamiento"
+      title="Tipos de Almacenamiento"
+      question="¿Qué modelo de almacenamiento elegir y en qué contexto resulta conveniente cada uno?"
+      heroBackground="var(--color-charcoal)"
+      heroVideo="/problem3-video.mp4"
       accent={ACCENT}
       theoryItems={theoryItems}
       approach={approach}

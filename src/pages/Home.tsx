@@ -1,55 +1,54 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import DotGrid from '../components/DotGrid/DotGrid'
 
 const problems = [
   {
     number: '01',
-    title: 'Matrices',
-    description: 'Operaciones matriciales, multiplicación animada y representación algebraica.',
+    title: 'Las 5V del Big Data',
+    description: 'Volumen, Velocidad, Variedad, Veracidad y Valor: las cinco dimensiones que definen el paradigma Big Data.',
     path: '/problema/1',
     accent: 'var(--accent-orange)',
-    tag: 'Álgebra Lineal',
+    tag: 'Fundamentos',
   },
   {
     number: '02',
-    title: 'Estadística y Probabilidad',
-    description: 'Distribuciones de frecuencia, histogramas, boxplots y medidas de tendencia central.',
+    title: 'Ecosistema Big Data',
+    description: 'Pipeline de datos: ingesta, almacenamiento, procesamiento, análisis y visualización como flujo integrado.',
     path: '/problema/2',
     accent: 'var(--accent-pink)',
-    tag: 'Estadística',
+    tag: 'Arquitectura',
   },
   {
     number: '03',
-    title: 'Ocho Reinas',
-    description: 'Visualización del algoritmo de backtracking con tablero interactivo.',
+    title: 'Tipos de Almacenamiento',
+    description: 'Data Warehouse, Data Lake y Data Mart: modelos, esquemas, ventajas y contextos de uso.',
     path: '/problema/3',
     accent: 'var(--accent-sage)',
-    tag: 'Lógica Computacional',
+    tag: 'Almacenamiento',
   },
   {
     number: '04',
-    title: 'Grafos',
-    description: 'Búsqueda en profundidad, recorridos DFS y exploración de árboles de estado.',
+    title: 'SQL, NoSQL y Tecnologías',
+    description: 'Teorema CAP, modelos de bases de datos y la cadena de tecnologías especializadas del ecosistema.',
     path: '/problema/4',
     accent: 'var(--accent-yellow)',
-    tag: 'Teoría de Grafos',
+    tag: 'Bases de Datos',
   },
   {
     number: '05',
-    title: 'Transformaciones Geométricas',
-    description: 'Traslación, rotación y escala en 2D y 3D con visualización interactiva.',
+    title: 'Itu-Track Global',
+    description: 'Caso práctico: Arquitectura híbrida para logística, gestión de flotas y mantenimiento predictivo.',
     path: '/problema/5',
     accent: 'var(--accent-pink)',
-    tag: 'Geometría',
+    tag: 'Caso Práctico',
   },
   {
     number: '06',
-    title: 'Números Complejos',
-    description: 'Plano complejo, fórmula de Euler y trayectorias paramétricas animadas.',
+    title: 'Tienda de Moda Online',
+    description: 'Caso práctico: Predicción de demanda y recomendaciones en retail usando herramientas Big Data.',
     path: '/problema/6',
-    accent: 'var(--accent-orange)',
-    tag: 'Análisis Complejo',
+    accent: 'var(--accent-blue)',
+    tag: 'Caso Práctico',
   },
 ]
 
@@ -77,9 +76,16 @@ export default function Home() {
             overflow: 'hidden',
           }}
         >
-          <DotGrid />
+          <video
+            src="/video-hero.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}
+          />
 
-          {/* Aesthetic location/subject stamp, matching reference poster style */}
+          {/* Aesthetic location/subject stamp */}
           <div
             style={{
               position: 'absolute',
@@ -124,7 +130,7 @@ export default function Home() {
                   textTransform: 'lowercase',
                 }}
               >
-                álgebra, estadística y lógica matemática
+                big data, ecosistemas y almacenamiento
               </h1>
             </motion.div>
 
@@ -162,7 +168,7 @@ export default function Home() {
                   maxWidth: '38ch',
                 }}
               >
-                Esta presentación reúne seis problemas que abordan los temas vistos en clase. Elegimos trabajarlos bajo un enfoque particular: desarrollar una estrategia de resolución, formular sus modelos matemáticos, y analizar los resultados obtenidos interpretándolos desde la informática.
+                Cada clic, búsqueda o dispositivo conectado deja una huella digital. Esta presentación explora Big Data: sus características, ecosistema, modelos de almacenamiento y tecnologías asociadas que permiten convertir datos en decisiones de negocio.
               </p>
 
               <div style={{ width: '100%' }}>
@@ -332,7 +338,7 @@ export default function Home() {
                       {p.description}
                     </p>
 
-                    {/* VER ——— PROBLEMA */}
+                    {/* VER ——— SECCIÓN */}
                     <div
                       style={{
                         display: 'flex',
@@ -371,7 +377,7 @@ export default function Home() {
                           color: 'var(--color-ink)',
                         }}
                       >
-                        PROBLEMA
+                        SECCIÓN
                       </span>
                     </div>
                   </div>

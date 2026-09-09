@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import HalfCircleAnim from '../HalfCircleAnim/HalfCircleAnim'
+
 import './ProblemPage.css'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -19,6 +20,8 @@ export interface ProblemPageProps {
   question?: string
   /** Hero background color (used for the slab) */
   heroBackground?: string
+  /** Video src for the hero dark panel, e.g. "/problem1-video.mp4" */
+  heroVideo?: string
   /** Accent color CSS variable string, e.g. "var(--accent-orange)" */
   accent?: string
   /** Items for the Theory sidebar panel */
@@ -59,6 +62,7 @@ export default function ProblemPage(props: ProblemPageProps) {
     title,
     question,
     accent = 'var(--accent-orange)',
+    heroVideo = '/video-hero.mp4',
     theoryItems,
     approach,
     resolution,
@@ -149,9 +153,15 @@ export default function ProblemPage(props: ProblemPageProps) {
     return () => observer.disconnect()
   }, [resolution, approach])
 
+  const location = useLocation()
+
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [])
+    if (containerRef.current) {
+      containerRef.current.scrollTop = 0
+    }
+    setCurrentStep(0)
+  }, [location.pathname])
 
   const circleColor = resolveCircleColor(accent)
   const resolvedAccent = accent.startsWith('var(') ? circleColor : accent
@@ -164,9 +174,16 @@ export default function ProblemPage(props: ProblemPageProps) {
           ══════════════════════════════════════════ */}
       <section className="pp-hero">
 
-        {/* ── Dark left panel with unified HalfCircle grid animation ── */}
+        {/* ── Dark left panel with hero video ── */}
         <div className="pp-hero-dark">
-          <HalfCircleAnim overrideAccentColor={resolvedAccent} />
+          <video
+            src={heroVideo}
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          />
         </div>
 
         {/* ── White right panel ── */}
