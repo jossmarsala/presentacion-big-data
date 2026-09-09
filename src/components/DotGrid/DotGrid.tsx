@@ -92,15 +92,15 @@ function buildCells(): Cell[] {
 
 /* ─── Keyframe injection (once) ─────────────────────── */
 const KEYFRAMES = `
-@keyframes egi-dotPulse {
+@keyframes bda-dotPulse {
   0%, 23% { transform: translate3d(-50%, -50%, 0) scale(0); }
   43%, 100% { transform: translate3d(-50%, -50%, 0) scale(1); }
 }
-@keyframes egi-lineX {
+@keyframes bda-lineX {
   0%, 57% { transform: translate3d(-50%, 0, 0) rotate(0deg); }
   77%, 100% { transform: translate3d(-50%, 0, 0) rotate(90deg); }
 }
-@keyframes egi-lineY {
+@keyframes bda-lineY {
   0%, 57% { transform: translate3d(0, -50%, 0) rotate(0deg); }
   77%, 100% { transform: translate3d(0, -50%, 0) rotate(90deg); }
 }
@@ -180,7 +180,7 @@ export default function DotGrid({ overrideAccentColor }: DotGridProps) {
                   transformOrigin: 'center',
                   transform: 'translate3d(0, -50%, 0) rotate(0deg)',
                   opacity: cell.opacity,
-                  animation: `egi-lineY ${anim}`,
+                  animation: `bda-lineY ${anim}`,
                   animationDelay: `${cell.delay}s`,
                   pointerEvents: 'none',
                 }}
@@ -200,7 +200,7 @@ export default function DotGrid({ overrideAccentColor }: DotGridProps) {
                   transformOrigin: 'center',
                   transform: 'translate3d(-50%, 0, 0) rotate(0deg)',
                   opacity: cell.opacity,
-                  animation: `egi-lineX ${anim}`,
+                  animation: `bda-lineX ${anim}`,
                   animationDelay: `${cell.delay}s`,
                   pointerEvents: 'none',
                 }}
@@ -218,7 +218,7 @@ export default function DotGrid({ overrideAccentColor }: DotGridProps) {
                   borderRadius: '50%',
                   transform: 'translate(-50%, -50%) scale(0)',
                   opacity: cell.opacity,
-                  animation: `egi-dotPulse ${SPEED}s infinite alternate ease-in`,
+                  animation: `bda-dotPulse ${SPEED}s infinite alternate ease-in`,
                   animationDelay: `${cell.delay}s`,
                   pointerEvents: 'none',
                 }}

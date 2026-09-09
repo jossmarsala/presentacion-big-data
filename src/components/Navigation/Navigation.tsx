@@ -53,26 +53,19 @@ export default function Navigation() {
             height: '4rem',
           }}>
             {/* Logo / wordmark */}
-            <NavLink to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
+            <NavLink to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: '1.5rem',
+                  fontSize: 'clamp(1.15rem, 1.8vw, 1.55rem)',
                   color: isOverlay ? '#FFFFFF' : 'var(--color-ink)',
-                  letterSpacing: '0.02em',
+                  letterSpacing: '0.03em',
+                  textTransform: 'uppercase',
                   transition: 'color 400ms var(--ease-editorial)',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                EGI
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.5rem',
-                  color: 'var(--accent-orange)',
-                }}
-              >
-                2026
+                Bases de datos avanzadas
               </span>
             </NavLink>
 

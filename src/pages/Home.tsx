@@ -97,9 +97,10 @@ export default function Home() {
               letterSpacing: '0.1em',
               color: 'rgba(255, 255, 255, 0.4)',
               userSelect: 'none',
+              textTransform: 'uppercase',
             }}
           >
-            EGI 2026
+            Bases de datos avanzadas
           </div>
         </motion.div>
 
