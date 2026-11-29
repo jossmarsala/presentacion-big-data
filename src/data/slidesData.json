@@ -1,0 +1,427 @@
+{
+  "meta": {
+    "siteTitle": "Proyecto Integrador",
+    "siteSubtitle": "Diseño de Software",
+    "course": "ITU UNCuyo",
+    "footer": {
+      "leftLabel": "Proyecto EGI — Diseño de Software",
+      "leftDetail": "ITU UNCuyo. Equipo: Josefina Marsala (Programadora), Santiago Apoud (Project Leader y Arquitecto), Franco Rojas (Analista) y Santiago Mir (Tester).",
+      "rightLabel": "Presentación",
+      "rightDetail": "Diseño de Software"
+    }
+  },
+  "labels": {
+    "centralQuestion": "Pregunta central",
+    "strategy": "Estrategia de resolución",
+    "view": "VER",
+    "section": "SECCIÓN",
+    "startExploration": "Comenzar exploración",
+    "nextSection": "Siguiente sección",
+    "home": "Inicio",
+    "presentation": "Presentación"
+  },
+  "cover": {
+    "label": "Portada",
+    "title": "Proyecto EGI —         Diseño de Software",
+    "body": "Diseñamos la arquitectura de un foro estudiantil con estética de los años 2000s. Partiendo del relevamiento con el cliente, iteramos un prototipo navegable con IA, respaldado por análisis funcional, flujos de usuario, Journey Map y validación con trazabilidad. Para llevarlo a producción, diseñamos una arquitectura en cuatro capas aplicando MVC, Observer, Decorator, Factory Method e Inyección de Dependencias.",
+    "info": "ITU UNCuyo. Equipo: Josefina Marsala (Programadora), Santiago Apoud (Project Leader y Arquitecto), Franco Rojas (Analista) y Santiago Mir (Tester).",
+    "stamp": "ITU UNCuyo",
+    "visual": {
+      "kind": "cover",
+      "prompt": "/slide-assets/hero_11904070_1280_720_30fps.mp4"
+    }
+  },
+  "sections": [
+    {
+      "id": "el-negocio",
+      "number": "01",
+      "name": "El Negocio",
+      "title": "01 · El Negocio",
+      "keywords": [
+        "Relevamiento",
+        "Foro comunitario",
+        "Reputación",
+        "Entrevista"
+      ],
+      "keywordsText": "Relevamiento · Foro comunitario · Reputación · Entrevista.",
+      "subtitle": "¿Qué problema nos trajo el cliente y qué reglas definen al foro?",
+      "accent": "var(--accent-orange)",
+      "coverLabel": "Portada de Índice",
+      "coverVisual": {
+        "kind": "cover",
+        "prompt": "/slide-assets/18069234-hd_1080_1080_24fps.mp4"
+      },
+      "summary": {
+        "label": "Resumen y flujo",
+        "title": "Del pedido al alcance",
+        "body": [
+          "Partimos de la propuesta inicial del cliente para comprender la cultura buscada —inspirada en foros clásicos como Taringa y Reddit— y realizamos una entrevista directa para fijar reglas de negocio, dirección del diseño y límites antes de diseñar."
+        ],
+        "visual": {
+          "kind": "summary",
+          "prompt": "Clean horizontal 3-step workflow diagram: \"1. Initial Brief\" -> \"2. Client Interview\" -> \"3. Business Rules\", flat minimalist vector icons, crisp lines."
+        }
+      },
+      "slides": [
+        {
+          "id": "01-1",
+          "label": "Slide 01.1",
+          "title": "La reputación como motor",
+          "body": [
+            "Trustaffel es una red interna y foro estudiantil donde cada voto, publicación o evento suma o resta puntos. Este puntaje desbloquea 7 rangos progresivos (de 0 a 1939 puntos) y habilita privilegios en cinco dinámicas: _Foro principal_, _Preguntas semanales_, _Juicios_, _Debates_ y _¿Quién soy?_."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Clean vertical ladder infographic showing 7 ascending reputation ranks from 0 to 1939 points, with minimalist unlock icons at 1000 and 2000 points."
+          }
+        },
+        {
+          "id": "01-2",
+          "label": "Slide 01.2",
+          "title": "Definiciones del cliente",
+          "bullets": [
+            "**Formato y moderación:** Webapp con prohibición estricta de contenido de menores o drogas.",
+            "**Dinámicas:** _Jewlimpics_ exige 12 respuestas redactadas; _Nurembija_ son juicios con plazos y alertas de citación.",
+            "**Economía:** Tienda con venta de puntos con un tope de 1945 Trustaffels; los primeros 2 eventos son gratis y 50% de descuento los sábados."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Structured 2x3 bento grid infographic with 6 minimalist line icons (browser, shield, text box, calendar bell, coin cap, 50% tag), clean borders."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prompts-y-prototipo",
+      "number": "02",
+      "name": "Prompts y Prototipo",
+      "title": "02 · Prompts y Prototipo",
+      "keywords": [
+        "Técnica CARE",
+        "Iteración",
+        "Mobile-first",
+        "Estados UX"
+      ],
+      "keywordsText": "Técnica CARE · Iteración · Mobile-first · Estados UX.",
+      "subtitle": "¿Cómo pasamos de una idea en texto a un prototipo navegable con IA?",
+      "accent": "var(--accent-pink)",
+      "coverLabel": "Portada de Índice",
+      "coverVisual": {
+        "kind": "cover",
+        "prompt": "/slide-assets/13638904-sd_960_540_30fps.mp4"
+      },
+      "summary": {
+        "label": "Resumen y flujo",
+        "title": "Iterar con técnica CARE",
+        "body": [
+          "Elegimos HTML, CSS y JavaScript puro para prototipar rápido y liviano con enfoque _mobile-first_. Estructuramos cada pedido con la técnica de prompting \"**CARE**\" (_Context, Action, Result, Example_) y registramos cada ajuste en una bitácora para controlar la evolución visual y funcional."
+        ],
+        "visual": {
+          "kind": "summary",
+          "prompt": "Modular 4-card diagram illustrating CARE (Context, Action, Result, Example) feeding into a simple browser wireframe icon, flat vector style."
+        }
+      },
+      "slides": [
+        {
+          "id": "02-1",
+          "label": "Slide 02.1",
+          "title": "Evolución en cuatro versiones",
+          "bullets": [
+            "**v1 → v2:** La primera versión quedó plana; migramos a una estética Y2K / Frutiger Aero con referencias al ITU y GIFs.",
+            "**v2 → v3:** Redujimos el ruido visual, hicimos el prototipo 100% navegable, creamos las primeras 4 pantallas y humanizamos los textos.",
+            "**v3 → v4:** Correcciones finales luego del feedback del cliente. Separamos el contenido en pestañas independientes y eliminamos elementos redundantes"
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Horizontal 4-stage timeline (v1 to v4) with a small red \"issue\" tag above each node and a green \"fix\" tag below, minimalist slide layout."
+          }
+        },
+        {
+          "id": "02-2",
+          "label": "Slide 02.2",
+          "title": "Estados UX y arquitectura",
+          "body": [
+            "El foro principal contempla los cuatro estados obligatorios: _Ideal_, _Cargando_, _Vacío_ y _Error_ con recuperación en memoria sin perder lo votado. Así, el prototipo funciona como un contrato directo entre la interfaz y las reglas del sistema."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "/slide-assets/Slide-9.webp"
+          }
+        }
+      ]
+    },
+    {
+      "id": "analisis-y-flujos",
+      "number": "03",
+      "name": "Análisis y Flujos",
+      "title": "03 · Análisis y Flujos",
+      "keywords": [
+        "Casos de Uso",
+        "Actividades",
+        "User Flows",
+        "Journey Map"
+      ],
+      "keywordsText": "Casos de Uso · Actividades · User Flows · Journey Map.",
+      "subtitle": "¿Cómo recorre el estudiante el sistema y qué procesos críticos lo sostienen?",
+      "accent": "var(--accent-sage)",
+      "coverLabel": "Portada de Índice",
+      "coverVisual": {
+        "kind": "cover",
+        "prompt": "/slide-assets/16376479_960_540_30fps.mp4"
+      },
+      "summary": {
+        "label": "Resumen y flujo",
+        "title": "De reglas a recorridos",
+        "body": [
+          "Tradujimos las reglas del cliente en actores con permisos según puntaje (Estudiante, Consagrado ≥1000, Jurado >2000 y Moderador), modelamos los procesos críticos y mapeamos la experiencia completa del usuario para detectar fricciones a tiempo."
+        ],
+        "visual": {
+          "kind": "summary",
+          "prompt": "Simple 3-stage funnel diagram: \"Requirements\" -> \"Use Cases & Activities\" -> \"User Flows & Journey Map\", clean minimalist vector style."
+        }
+      },
+      "slides": [
+        {
+          "id": "03-1",
+          "label": "Slide 03.1",
+          "title": "Actores y procesos críticos",
+          "body": [
+            "El diagrama de Casos de Uso define el alcance y las alertas de citación, mientras que los Diagramas de Actividad detallan dos lógicas clave: el cierre semanal de _Jewlimpics_ (premios / sanciones) y la validación de tope (1945 pts) y descuento de sábado en la Tienda."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "/slide-assets/Slide-12.png | /slide-assets/Slide-12-2.png"
+          }
+        },
+        {
+          "id": "03-2",
+          "label": "Slide 03.2",
+          "title": "Recorridos en la interfaz",
+          "bullets": [
+            "**Campus VIH y Nurembija:** Votación con recuperación de error en red, citaciones, voto popular y bloqueo de Jurado (<2000 pts).",
+            "**Sin Chucu y ¿Quién Goy?:** Debates con declaración jurada (convocatoria ≥1000 pts) y duelos fotográficos de 24 horas con premiación automática."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "/slide-assets/Slide-13.png | /slide-assets/Slide-13-2.png | /slide-assets/Slide-13-3.png | /slide-assets/Slide-13-4.png"
+          },
+          "note": "Sugerencia: si quedan chicos los 4 diagramas juntos, dividir en dos diapositivas: 13A para Campus VIH + Nurembija, y 13B para Sin Chucu + ¿Quién Goy?."
+        },
+        {
+          "id": "03-3",
+          "label": "Slide 03.3",
+          "title": "Experiencia del estudiante",
+          "body": [
+            "El Journey Map recorre cinco fases —desde el ingreso al foro hasta la compra en la tienda— identificando fricciones concretas como cortes de red, presión por el cierre semanal o bloqueos por puntaje, y proponiendo mejoras como autoguardado local y validación en tiempo real."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "[IMAGEN: Tabla o gráfico del Journey Map integral de 5 fases del PDF]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "validacion",
+      "number": "04",
+      "name": "Validación",
+      "title": "04 · Validación",
+      "keywords": [
+        "Trazabilidad",
+        "Feedback",
+        "Ajustes",
+        "Versión aprobada"
+      ],
+      "keywordsText": "Trazabilidad · Feedback · Ajustes · Versión aprobada.",
+      "subtitle": "¿Cómo garantizamos que el resultado final es exactamente lo que pidió el cliente?",
+      "accent": "var(--accent-yellow)",
+      "coverLabel": "Portada de Índice",
+      "coverVisual": {
+        "kind": "cover",
+        "prompt": "/slide-assets/10253929-hd_1080_1080_30fps.mp4"
+      },
+      "summary": {
+        "label": "Resumen y flujo",
+        "title": "Garantizar lo que pidieron",
+        "body": [
+          "Para asegurar que el prototipo respondiera exactamente a las expectativas del cliente, cruzamos cada requerimiento contra su pantalla correspondiente y cada devolución recibida para verificar su corrección en la versión final."
+        ],
+        "visual": {
+          "kind": "summary",
+          "prompt": "Clean closed-loop diagram: \"Requirement\" -> \"Prototype\" -> \"Client Feedback\" -> \"Approved Fix\", minimalist line art."
+        }
+      },
+      "slides": [
+        {
+          "id": "04-1",
+          "label": "Slide 04.1",
+          "title": "Cobertura de requerimientos",
+          "body": [
+            "La Matriz de Trazabilidad vincula los ocho requerimientos funcionales (`RF-01` a `RF-08`) con sus reglas de negocio y módulos activos, cubriendo desde el foro y los 7 rangos hasta las dinámicas semanales, la tienda y la moderación."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "[IMAGEN: Tabla resumida de la Matriz de Trazabilidad RF-01 a RF-08 del PDF]"
+          }
+        },
+        {
+          "id": "04-2",
+          "label": "Slide 04.2",
+          "title": "Devoluciones y cambios",
+          "bullets": [
+            "**Campus VIH:** Rediseño más orientado hacia un foro clásico 2000s con perfil lateral, marquesina y editor.",
+            "**Perfil y Tienda:** Separación en dos pestañas interactivas.",
+            "**Nurembija:** Formato de expediente judicial, actas numeradas y chat tipo IRC."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "/slide-assets/Slide-18.webp"
+          }
+        }
+      ]
+    },
+    {
+      "id": "organizacion",
+      "number": "05",
+      "name": "Organización",
+      "title": "05 · Organización",
+      "keywords": [
+        "Roles",
+        "Tiempos",
+        "Herramientas",
+        "Acuerdos"
+      ],
+      "keywordsText": "Roles · Tiempos · Herramientas · Acuerdos.",
+      "subtitle": "¿Cómo coordinamos el trabajo en equipo y resolvimos los bloqueos en el proceso?",
+      "accent": "var(--accent-pink)",
+      "coverLabel": "Portada de Índice",
+      "coverVisual": {
+        "kind": "cover",
+        "prompt": "/slide-assets/4943067-sd_960_540_24fps.mp4"
+      },
+      "summary": {
+        "label": "Resumen y flujo",
+        "title": "Cómo coordinamos el equipo",
+        "body": [
+          "Organizamos el proyecto en una ventana de dos semanas, dividiendo responsabilidades por especialidad con revisiones cruzadas en cada hito. Mantuvimos la comunicación por WhatsApp, realizamos sesiones rápidas post-cursada y un archivo centralizado (`context.md`) para unificar rangos, puntajes y reglas entre los cuatro roles."
+        ],
+        "visual": {
+          "kind": "summary",
+          "prompt": "Clean agile cycle diagram with 4 connected stages (Plan, Build, Review, Adjust), flat minimalist infographic style."
+        }
+      },
+      "slides": [
+        {
+          "id": "05-1",
+          "label": "Slide 05.1",
+          "title": "Roles, tiempos y herramientas",
+          "bullets": [
+            "**Roles:** Santiago A. (Project Leader y Arquitecturo), Josefina (Programadora), Santiago M. (Tester) y Franco (Analista).",
+            "**4 Hitos:** Relevamiento, prototipado v1–v4, validación y nuevas vistas y cierre presentación y estudio.",
+            "**Herramientas:** HTML/CSS/JS puro con IA, draw.io, Google Docs y WhatsApp"
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Horizontal milestone timeline paired with a 4-box tool-stack grid, clean minimalist slide layout."
+          }
+        },
+        {
+          "id": "05-2",
+          "label": "Slide 05.2",
+          "title": "Desafíos y acuerdos",
+          "bullets": [
+            "**Baja y reasignación de roles:** Al pasar de 5 a 4 integrantes, el PL absorbió Diseño/Arquitectura y Santiago M. asumió Testing junto al contacto con el cliente.",
+            "**Saneamiento del prototipo:** Auditamos en equipo y ejecutamos un Prompt v4 para separar pestañas y limpiar el contenido.",
+            "**Cambio de alcance:** Tras el feedback del cliente, realizamos las correcciones"
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Two-column minimalist graphic: left column with warning icons (\"Challenge\") connected by arrows to right column with check icons (\"Resolution\")."
+          }
+        }
+      ]
+    },
+    {
+      "id": "arquitectura",
+      "number": "06",
+      "name": "Arquitectura",
+      "title": "06 · Arquitectura",
+      "keywords": [
+        "Capas",
+        "MVC",
+        "Observer",
+        "Decorator",
+        "Factory",
+        "DI"
+      ],
+      "keywordsText": "Capas · MVC · Observer · Decorator · Factory · DI.",
+      "subtitle": "¿Cómo llevaríamos este prototipo a un sistema real, desacoplado y escalable?",
+      "accent": "var(--accent-blue)",
+      "coverLabel": "Portada de Índice",
+      "coverVisual": {
+        "kind": "cover",
+        "prompt": "/slide-assets/4943068-sd_960_540_24fps.mp4"
+      },
+      "summary": {
+        "label": "Resumen y flujo",
+        "title": "Del prototipo a producción",
+        "body": [
+          "Diseñamos una arquitectura en cuatro capas —Configuración, Control, Servicios/Dominio y Persistencia— para separar la interfaz de las reglas de negocio y permitir migrar los datos en memoria del prototipo a una base de datos real sin reescribir la lógica."
+        ],
+        "visual": {
+          "kind": "summary",
+          "prompt": "Clean 4-layer vertical architecture diagram showing flow from Controllers -> Services -> Domain -> Repository Interfaces, minimalist technical style."
+        }
+      },
+      "slides": [
+        {
+          "id": "06-1",
+          "label": "Slide 06.1",
+          "title": "MVC, DI y Factory",
+          "bullets": [
+            "**MVC:** Los controladores (`Foro`, `Eventos`, `Tienda`) reciben acciones y reflejan `EstadoUX`, delegando toda la lógica en los servicios y el dominio.",
+            "**Dependency Injection:** `AppConfig` ensambla e inyecta repositorios y políticas al iniciar.",
+            "**Factory Method:** `DinamicaFactory` crea dinámicas polimórficas bajo `IDinamicaEvento` sin acoplar al controlador."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Technical box-and-arrow diagram showing AppConfig injecting repositories into MVC Controllers and DinamicaFactory spawning 4 event classes, clean flat vector."
+          }
+        },
+        {
+          "id": "06-2",
+          "label": "Slide 06.2",
+          "title": "Observer y Decorator",
+          "bullets": [
+            "**Observer:** `ReputacionService` notifica cambios de puntos para disparar alertas de citación y recalcular los 7 rangos de forma desacoplada.",
+            "**Decorator:** Encadena dinámicamente el filtro de contenido prohibido al publicar hilos y las reglas de tarifas (descuento de sábado y primeros eventos gratis) en la tienda."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "Split technical diagram: left shows Observer (1 Publisher notifying 2 Listeners); right shows Decorator (nested layers wrapping Base Price and Base Publisher), minimalist vector."
+          }
+        },
+        {
+          "id": "06-3",
+          "label": "Slide 06.3",
+          "title": "Estructura del diagrama UML",
+          "body": [
+            "El modelo centra la identidad en `EstudianteITU` (con herencia hacia Consagrado, Jurado y Moderador) y aplica composición para ciclos dependientes (`Hilo`–`Respuesta`, `DueloQuienGoy`–`Comparacion24h`) y agregación con multiplicidad `0..5` para el tribunal de `JuicioNurembija`."
+          ],
+          "visual": {
+            "kind": "slide",
+            "prompt": "/slide-assets/Slide-27.png"
+          }
+        }
+      ]
+    }
+  ],
+  "closing": {
+    "label": "Slide 28",
+    "variant": "Slide diferente",
+    "instruction": "Crear una slide final dentro de la última sección. Sin visual, únicamente el título y subtítulo centrados en el eje X e Y.",
+    "title": "¡Gracias por escuchar!",
+    "subtitle": "Continuamos con una demostración en vivo del prototipo funcional validado por el cliente.",
+    "visual": null
+  }
+}

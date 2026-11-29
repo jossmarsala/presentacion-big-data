@@ -1,115 +1,123 @@
-import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
-
-const problems = [
-  {
-    number: '01',
-    title: 'Las 5V del Big Data',
-    description: 'Volumen, Velocidad, Variedad, Veracidad y Valor: las cinco dimensiones que definen el paradigma Big Data.',
-    path: '/problema/1',
-    accent: 'var(--accent-orange)',
-    tag: 'Fundamentos',
-  },
-  {
-    number: '02',
-    title: 'Ecosistema Big Data',
-    description: 'Pipeline de datos: ingesta, almacenamiento, procesamiento, análisis y visualización como flujo integrado.',
-    path: '/problema/2',
-    accent: 'var(--accent-pink)',
-    tag: 'Arquitectura',
-  },
-  {
-    number: '03',
-    title: 'Tipos de Almacenamiento',
-    description: 'Data Warehouse, Data Lake y Data Mart: modelos, esquemas, ventajas y contextos de uso.',
-    path: '/problema/3',
-    accent: 'var(--accent-sage)',
-    tag: 'Almacenamiento',
-  },
-  {
-    number: '04',
-    title: 'SQL, NoSQL y Tecnologías',
-    description: 'Teorema CAP, modelos de bases de datos y la cadena de tecnologías especializadas del ecosistema.',
-    path: '/problema/4',
-    accent: 'var(--accent-yellow)',
-    tag: 'Bases de Datos',
-  },
-  {
-    number: '05',
-    title: 'Itu-Track Global',
-    description: 'Caso práctico: Arquitectura híbrida para logística, gestión de flotas y mantenimiento predictivo.',
-    path: '/problema/5',
-    accent: 'var(--accent-pink)',
-    tag: 'Caso Práctico',
-  },
-  {
-    number: '06',
-    title: 'Tienda de Moda Online',
-    description: 'Caso práctico: Predicción de demanda y recomendaciones en retail usando herramientas Big Data.',
-    path: '/problema/6',
-    accent: 'var(--accent-blue)',
-    tag: 'Caso Práctico',
-  },
-]
+import { useEffect } from "react";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { deck, sectionHref } from "../data";
+import VisualPlaceholder from "../components/VisualPlaceholder/VisualPlaceholder";
 
 export default function Home() {
+  const { cover, labels, sections } = deck;
+
+  const scrollToSections = () => {
+    document
+      .getElementById("sections-list")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.code !== "Space" ||
+        event.shiftKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      scrollToSections();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
     <div>
       {/* ── Hero Section ────────────────────────── */}
       <section
         style={{
-          borderBottom: 'var(--border-mid)',
-          background: 'var(--color-bg)',
-          position: 'relative',
+          borderBottom: "var(--border-mid)",
+          background: "var(--color-bg)",
+          position: "relative",
         }}
       >
-        {/* ── Discrete Dark Rectangle (Animation Panel) ── */}
+        {/* ── Discrete Dark Rectangle (Visual Slot) ── */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
           style={{
-            position: 'relative',
-            width: '100%',
-            height: 'clamp(320px, 52vh, 520px)',
-            background: '#0B0B0B',
-            overflow: 'hidden',
+            position: "relative",
+            width: "100%",
+            height: "clamp(320px, 52vh, 520px)",
+            background: "#0B0B0B",
+            overflow: "hidden",
           }}
         >
-          <video
-            src="/video-hero.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}
-          />
+          {cover.visual?.prompt ? (
+            <video
+              src={cover.visual.prompt}
+              autoPlay
+              loop
+              muted
+              playsInline
+              controls={false}
+              disablePictureInPicture
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                opacity: 0.85,
+                pointerEvents: "none",
+              }}
+            />
+          ) : (
+            <VisualPlaceholder style={{ position: "absolute", inset: 0 }} />
+          )}
 
           {/* Aesthetic location/subject stamp */}
           <div
             style={{
-              position: 'absolute',
-              top: '2.5rem',
-              left: 'clamp(1rem, 4vw, 4rem)',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.75rem',
+              position: "absolute",
+              top: "2.5rem",
+              left: "clamp(1rem, 4vw, 4rem)",
+              fontFamily: "var(--font-body)",
+              fontSize: "0.75rem",
               fontWeight: 500,
-              letterSpacing: '0.1em',
-              color: 'rgba(255, 255, 255, 0.4)',
-              userSelect: 'none',
-              textTransform: 'uppercase',
+              letterSpacing: "0.1em",
+              color: "rgba(255, 255, 255, 0.4)",
+              userSelect: "none",
+              textTransform: "uppercase",
             }}
           >
-            Bases de datos avanzadas
+            {cover.stamp}
           </div>
         </motion.div>
 
         {/* ── Content Grid below dark rectangle ── */}
-        <div className="editorial-container" style={{ paddingBlock: '4rem 3.5rem' }}>
+        <div
+          className="editorial-container"
+          style={{ paddingBlock: "4rem 3.5rem" }}
+        >
           <div
             className="editorial-grid"
             style={{
-              alignItems: 'start',
+              alignItems: "start",
             }}
           >
             {/* Left Column: Massive Bold Swiss Title */}
@@ -121,17 +129,18 @@ export default function Home() {
             >
               <h1
                 style={{
-                  fontFamily: 'var(--font-body)',
+                  fontFamily: "var(--font-body)",
                   fontWeight: 800,
-                  fontSize: 'clamp(2rem, 5.8vw, 6.2rem)',
+                  fontSize: "clamp(2rem, 5.8vw, 6.2rem)",
                   lineHeight: 0.9,
-                  color: 'var(--color-ink)',
-                  letterSpacing: '-0.04em',
+                  maxWidth: "850px",
+                  color: "var(--color-ink)",
+                  letterSpacing: "-0.04em",
                   margin: 0,
-                  textTransform: 'lowercase',
+                  textTransform: "lowercase",
                 }}
               >
-                big data, ecosistemas y almacenamiento
+                {cover.title}
               </h1>
             </motion.div>
 
@@ -142,73 +151,60 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="col-4"
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                paddingTop: '0.5rem',
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                paddingTop: "0.5rem",
               }}
             >
-              {/* Seal red dot */}
-              <div
-                style={{
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  background: 'var(--accent-orange)',
-                  marginBottom: '1.5rem',
-                }}
-              />
-
               {/* Pitch copy */}
               <p
                 style={{
-                  fontSize: '0.875rem',
+                  fontSize: "0.875rem",
                   lineHeight: 1.6,
-                  color: 'var(--color-muted)',
+                  color: "var(--color-muted)",
                   margin: 0,
-                  maxWidth: '38ch',
+                  maxWidth: "38ch",
                 }}
               >
-                Cada clic, búsqueda o dispositivo conectado deja una huella digital. Esta presentación explora Big Data: sus características, ecosistema, modelos de almacenamiento y tecnologías asociadas que permiten convertir datos en decisiones de negocio.
+                {cover.body}
               </p>
 
-              <div style={{ width: '100%' }}>
+              <div style={{ width: "100%" }}>
                 <div
                   style={{
-                    width: '100%',
-                    height: '1px',
-                    background: 'var(--color-ink)',
+                    width: "100%",
+                    height: "1px",
+                    background: "var(--color-ink)",
                     opacity: 0.12,
-                    marginTop: '3.5rem',
-                    marginBottom: '1rem',
+                    marginTop: "3.5rem",
+                    marginBottom: "1rem",
                   }}
                 />
                 <div
                   style={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    width: '100%',
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    width: "100%",
                   }}
                 >
                   <button
-                    onClick={() => {
-                      document.getElementById('problems-list')?.scrollIntoView({ behavior: 'smooth' })
-                    }}
+                    onClick={scrollToSections}
                     className="nav-link"
                     style={{
-                      background: 'none',
-                      border: 'none',
+                      background: "none",
+                      border: "none",
                       padding: 0,
-                      cursor: 'pointer',
-                      fontSize: '0.75rem',
+                      cursor: "pointer",
+                      fontSize: "0.75rem",
                       fontWeight: 600,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      textDecoration: 'none',
-                      fontFamily: 'var(--font-body)',
+                      textTransform: "uppercase",
+                      letterSpacing: "0.08em",
+                      textDecoration: "none",
+                      fontFamily: "var(--font-body)",
                     }}
                   >
-                    Comenzar exploración
+                    {labels.startExploration}
                   </button>
                 </div>
               </div>
@@ -217,6 +213,35 @@ export default function Home() {
         </div>
       </section>
       <style>{`
+        .sections-index-slide {
+          height: 100vh;
+          min-height: 620px;
+          padding-block: clamp(1rem, 2.5vh, 2rem);
+          display: flex;
+          flex-direction: column;
+        }
+        .sections-index-container {
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+        }
+        .sections-index-item {
+          flex: 1;
+          display: flex;
+          min-height: 0;
+        }
+        .problem-row {
+          display: grid;
+          grid-template-columns: 5rem 1fr minmax(240px, 38ch);
+          align-items: center;
+          gap: clamp(1rem, 2.5vw, 2.5rem);
+          width: 100%;
+          height: 100%;
+          padding: clamp(0.45rem, 1vh, 1rem) 0;
+          border-bottom: 1px solid rgba(17,17,17,0.1);
+          transition: background 300ms var(--ease-editorial);
+          cursor: pointer;
+        }
         @media (max-width: 768px) {
           .mobile-text-left {
             text-align: left !important;
@@ -224,161 +249,192 @@ export default function Home() {
           .mobile-mt-8 {
             margin-top: 3rem !important;
           }
+          .sections-index-slide {
+            height: auto;
+            min-height: 100vh;
+            padding-block: 1.5rem 2rem;
+          }
+          .sections-index-container {
+            height: auto;
+          }
+          .sections-index-item {
+            flex: none;
+          }
+          .problem-row {
+            grid-template-columns: 3.5rem 1fr;
+            align-items: start;
+            gap: 0.75rem 1rem;
+            padding: 1.25rem 0;
+          }
+          .problem-row-meta {
+            grid-column: 2;
+          }
         }
       `}</style>
 
-      <section id="problems-list" style={{ paddingBlock: '0 2rem' }}>
-        <div className="editorial-container">
-          {problems.map((p, i) => (
+      <section id="sections-list" className="sections-index-slide">
+        <div className="editorial-container sections-index-container">
+          {sections.map((section, index) => (
             <motion.div
-              key={p.number}
+              key={section.id}
+              className="sections-index-item"
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: i * 0.07, ease: [0.25, 0.1, 0.25, 1] }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{
+                duration: 0.55,
+                delay: index * 0.07,
+                ease: [0.25, 0.1, 0.25, 1],
+              }}
             >
-              <Link to={p.path} style={{ textDecoration: 'none', display: 'block' }}>
+              <Link
+                to={sectionHref(section)}
+                style={{
+                  textDecoration: "none",
+                  display: "flex",
+                  width: "100%",
+                }}
+              >
                 <div
                   className="problem-row"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '7rem 1fr auto',
-                    alignItems: 'start',
-                    gap: '2.5rem',
-                    padding: '3.5rem 0',
-                    borderBottom: '1px solid rgba(17,17,17,0.1)',
-                    transition: 'background 300ms var(--ease-editorial)',
-                    cursor: 'pointer',
+                  onMouseEnter={(event) => {
+                    (event.currentTarget as HTMLElement).style.background =
+                      "rgba(17,17,17,0.018)";
                   }}
-                  onMouseEnter={e => {
-                    (e.currentTarget as HTMLElement).style.background = 'rgba(17,17,17,0.018)'
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLElement).style.background = 'transparent'
+                  onMouseLeave={(event) => {
+                    (event.currentTarget as HTMLElement).style.background =
+                      "transparent";
                   }}
                 >
                   {/* Left — italic slash number */}
-                  <div style={{ paddingTop: '0.6rem' }}>
+                  <div>
                     <span
                       style={{
-                        fontFamily: 'var(--font-body)',
-                        fontStyle: 'italic',
+                        fontFamily: "var(--font-body)",
+                        fontStyle: "italic",
                         fontWeight: 400,
-                        fontSize: '0.95rem',
-                        color: 'var(--color-muted)',
-                        letterSpacing: '0.02em',
+                        fontSize: "0.9rem",
+                        color: "var(--color-muted)",
+                        letterSpacing: "0.02em",
                       }}
                     >
-                      /{p.number}
+                      /{section.number}
                     </span>
                   </div>
 
-                  {/* Center — large multi-line title */}
+                  {/* Center — large title */}
                   <div>
                     <h2
                       style={{
-                        fontFamily: 'var(--font-body)',
+                        fontFamily: "var(--font-body)",
                         fontWeight: 800,
-                        fontSize: 'clamp(2rem, 4.5vw, 4.5rem)',
-                        lineHeight: 0.95,
-                        color: 'var(--color-ink)',
-                        letterSpacing: '-0.03em',
+                        fontSize: "clamp(2.35rem, min(3.6vh, 4.6vh), 3.65rem)",
+                        lineHeight: 0.98,
+                        color: "var(--color-ink)",
+                        letterSpacing: "-0.03em",
                         margin: 0,
                       }}
                     >
-                      {p.title}
+                      {section.name}
                     </h2>
                   </div>
 
                   {/* Right — accent dot + tag + description + CTA */}
                   <div
+                    className="problem-row-meta"
                     style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-start',
-                      gap: '0.75rem',
-                      maxWidth: '22ch',
-                      paddingTop: '0.5rem',
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "flex-start",
+                      gap: "0.3rem",
+                      maxWidth: "38ch",
                     }}
                   >
                     {/* Accent dot + category tag */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.45rem",
+                      }}
+                    >
                       <div
                         style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          background: p.accent,
+                          width: 7,
+                          height: 7,
+                          borderRadius: "50%",
+                          background: section.accent,
                           flexShrink: 0,
                         }}
                       />
                       <span
                         style={{
-                          fontFamily: 'var(--font-body)',
-                          fontSize: '0.6875rem',
+                          fontFamily: "var(--font-body)",
+                          fontSize: "0.65rem",
                           fontWeight: 600,
-                          letterSpacing: '0.1em',
-                          textTransform: 'uppercase',
-                          color: p.accent,
+                          letterSpacing: "0.1em",
+                          textTransform: "uppercase",
+                          color: section.accent,
                         }}
                       >
-                        {p.tag}
+                        {section.keywords[0] ?? section.name}
                       </span>
                     </div>
 
                     {/* Short description */}
                     <p
                       style={{
-                        fontFamily: 'var(--font-body)',
-                        fontSize: '0.78rem',
-                        lineHeight: 1.55,
-                        color: 'var(--color-muted)',
+                        fontFamily: "var(--font-body)",
+                        fontSize: "0.75rem",
+                        lineHeight: 1.4,
+                        maxWidth: "300px",
+                        color: "var(--color-muted)",
                         margin: 0,
                       }}
                     >
-                      {p.description}
+                      {section.subtitle}
                     </p>
 
                     {/* VER ——— SECCIÓN */}
                     <div
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        marginTop: '0.5rem',
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.45rem",
+                        marginTop: "0.15rem",
                       }}
                     >
                       <span
                         style={{
-                          fontFamily: 'var(--font-body)',
-                          fontSize: '0.6875rem',
+                          fontFamily: "var(--font-body)",
+                          fontSize: "0.625rem",
                           fontWeight: 600,
-                          letterSpacing: '0.12em',
-                          textTransform: 'uppercase',
-                          color: 'var(--color-ink)',
+                          letterSpacing: "0.12em",
+                          textTransform: "uppercase",
+                          color: "var(--color-ink)",
                         }}
                       >
-                        VER
+                        {labels.view}
                       </span>
                       <div
                         style={{
                           flex: 1,
-                          height: '1px',
-                          background: 'var(--color-ink)',
-                          minWidth: '2rem',
+                          height: "1px",
+                          background: "var(--color-ink)",
+                          minWidth: "1.75rem",
                         }}
                       />
                       <span
                         style={{
-                          fontFamily: 'var(--font-body)',
-                          fontSize: '0.6875rem',
+                          fontFamily: "var(--font-body)",
+                          fontSize: "0.625rem",
                           fontWeight: 600,
-                          letterSpacing: '0.12em',
-                          textTransform: 'uppercase',
-                          color: 'var(--color-ink)',
+                          letterSpacing: "0.12em",
+                          textTransform: "uppercase",
+                          color: "var(--color-ink)",
                         }}
                       >
-                        SECCIÓN
+                        {labels.section}
                       </span>
                     </div>
                   </div>
@@ -389,5 +445,5 @@ export default function Home() {
         </div>
       </section>
     </div>
-  )
+  );
 }
