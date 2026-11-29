@@ -12,6 +12,11 @@ export function getNextSection(id: string): SectionData | undefined {
   return index === -1 ? undefined : deck.sections[index + 1]
 }
 
+export function getPrevSection(id: string): SectionData | undefined {
+  const index = deck.sections.findIndex(section => section.id === id)
+  return index > 0 ? deck.sections[index - 1] : undefined
+}
+
 export function isLastSection(id: string): boolean {
   return deck.sections[deck.sections.length - 1]?.id === id
 }

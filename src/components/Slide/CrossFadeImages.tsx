@@ -143,45 +143,49 @@ export default function CrossFadeImages({
           />
         )
       })}
-      {images.length > 1 && (
+      {images.length > 0 && (
         <div
           className="pp-crossfade-toolbar"
           onClick={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <button
-            type="button"
-            className="pp-crossfade-btn"
-            onClick={handlePrev}
-            aria-label="Imagen anterior"
-            title="Imagen anterior"
-          >
-            <ChevronLeft size={13} />
-          </button>
-
-          <div className="pp-crossfade-dots">
-            {images.map((_, idx) => (
+          {images.length > 1 && (
+            <>
               <button
-                key={idx}
                 type="button"
-                className={`pp-crossfade-dot ${idx === currentIndex ? 'active' : ''}`}
-                onClick={() => handleSelect(idx)}
-                aria-label={`Imagen ${idx + 1} de ${images.length}`}
-              />
-            ))}
-          </div>
+                className="pp-crossfade-btn"
+                onClick={handlePrev}
+                aria-label="Imagen anterior"
+                title="Imagen anterior"
+              >
+                <ChevronLeft size={13} />
+              </button>
 
-          <button
-            type="button"
-            className="pp-crossfade-btn"
-            onClick={handleNext}
-            aria-label="Siguiente imagen"
-            title="Siguiente imagen"
-          >
-            <ChevronRight size={13} />
-          </button>
+              <div className="pp-crossfade-dots">
+                {images.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`pp-crossfade-dot ${idx === currentIndex ? 'active' : ''}`}
+                    onClick={() => handleSelect(idx)}
+                    aria-label={`Imagen ${idx + 1} de ${images.length}`}
+                  />
+                ))}
+              </div>
 
-          <span className="pp-crossfade-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className="pp-crossfade-btn"
+                onClick={handleNext}
+                aria-label="Siguiente imagen"
+                title="Siguiente imagen"
+              >
+                <ChevronRight size={13} />
+              </button>
+
+              <span className="pp-crossfade-divider" aria-hidden="true" />
+            </>
+          )}
 
           <button
             type="button"
@@ -216,7 +220,7 @@ export default function CrossFadeImages({
             <ZoomIn size={12} />
           </button>
 
-          {isManual && (
+          {images.length > 1 && isManual && (
             <>
               <span className="pp-crossfade-divider" aria-hidden="true" />
               <button

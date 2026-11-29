@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { SectionData } from '../../data/types'
 import {
   deck,
   getNextSection,
+  getPrevSection,
   getSectionSlideCount,
   getSectionStartSlideOffset,
   getTotalSlidesCount,
@@ -32,10 +33,12 @@ interface DeckProps {
 
 export default function Deck({ section }: DeckProps) {
   const navigate = useNavigate()
+  const location = useLocation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [currentStep, setCurrentStep] = useState(0)
 
   const nextSection = getNextSection(section.id)
+  const prevSection = getPrevSection(section.id)
   const closing = isLastSection(section.id) ? deck.closing : undefined
   const totalSteps = getSectionSlideCount(section)
   const totalSlides = getTotalSlidesCount()
@@ -73,9 +76,37 @@ export default function Deck({ section }: DeckProps) {
   }, [scrollToStep])
 
   useEffect(() => {
+    const startAtEnd = Boolean((location.state as { startAtEnd?: boolean } | null)?.startAtEnd)
+    if (!startAtEnd || !containerRef.current) return
+    const slides = containerRef.current.querySelectorAll('.pp-hero, .pp-approach, .pp-step')
+    const lastSlide = slides[slides.length - 1]
+    if (lastSlide) {
+      lastSlide.scrollIntoView({ behavior: 'instant', block: 'start' })
+      setCurrentStep(slides.length - 1)
+    }
+  }, [location.state])
+
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((event.target as HTMLElement).tagName)) return
-      if (event.key === ' ') {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
+      ) {
+        return
+      }
+
+      const isNext =
+        (event.code === 'Space' && !event.shiftKey) ||
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowRight'
+      const isPrev =
+        (event.code === 'Space' && event.shiftKey) ||
+        event.key === 'ArrowUp' ||
+        event.key === 'ArrowLeft'
+
+      if (isNext) {
         event.preventDefault()
         if (currentStep >= totalSteps - 1) {
           if (nextSection) {
@@ -84,18 +115,23 @@ export default function Deck({ section }: DeckProps) {
         } else {
           handleNext()
         }
-      } else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      } else if (isPrev) {
         event.preventDefault()
-        handleNext()
-      } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-        event.preventDefault()
-        handlePrev()
+        if (currentStep <= 0) {
+          if (prevSection) {
+            navigate(sectionHref(prevSection), { state: { startAtEnd: true } })
+          } else {
+            navigate('/', { state: { scrollToIndex: true } })
+          }
+        } else {
+          handlePrev()
+        }
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [currentStep, handleNext, handlePrev, navigate, nextSection, totalSteps])
+  }, [currentStep, handleNext, handlePrev, navigate, nextSection, prevSection, totalSteps])
 
   useEffect(() => {
     if (!containerRef.current) return

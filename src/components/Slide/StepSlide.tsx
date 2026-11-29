@@ -105,13 +105,14 @@ function renderStepDiagram(slideId: string) {
       return <ObserverDecoratorDiagram className="pp-step-visual" />
     case '06-3':
       return (
-        <div className="pp-step-visual pp-pan-zoom-container">
-          <img
-            src="/slide-assets/Slide-27.png"
-            alt="Estructura del diagrama UML"
-            className="pp-pan-zoom-img"
-          />
-        </div>
+        <CrossFadeImages
+          images={[
+            {
+              src: '/slide-assets/Slide-27.png',
+              alt: 'Estructura del diagrama UML',
+            },
+          ]}
+        />
       )
     default:
       return <VisualPlaceholder className="pp-step-visual" />

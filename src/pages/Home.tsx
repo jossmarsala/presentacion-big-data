@@ -1,27 +1,30 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { deck, sectionHref } from "../data";
 import VisualPlaceholder from "../components/VisualPlaceholder/VisualPlaceholder";
 
 export default function Home() {
   const { cover, labels, sections } = deck;
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const scrollToSections = () => {
+  const scrollToSections = (behavior: ScrollBehavior = "smooth") => {
     document
       .getElementById("sections-list")
-      ?.scrollIntoView({ behavior: "smooth" });
+      ?.scrollIntoView({ behavior });
   };
 
   useEffect(() => {
+    const state = location.state as { scrollToIndex?: boolean } | null;
+    if (state?.scrollToIndex) {
+      requestAnimationFrame(() => scrollToSections("instant"));
+    }
+  }, [location.state]);
+
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.code !== "Space" ||
-        event.shiftKey ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey
-      ) {
+      if (event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
 
@@ -36,13 +39,42 @@ export default function Home() {
         return;
       }
 
-      event.preventDefault();
-      scrollToSections();
+      const isNext =
+        (event.code === "Space" && !event.shiftKey) ||
+        event.key === "ArrowDown" ||
+        event.key === "ArrowRight";
+      const isPrev =
+        (event.code === "Space" && event.shiftKey) ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowLeft";
+
+      if (!isNext && !isPrev) {
+        return;
+      }
+
+      const indexEl = document.getElementById("sections-list");
+      const inIndex = indexEl
+        ? indexEl.getBoundingClientRect().top <= window.innerHeight * 0.45
+        : false;
+
+      if (isNext) {
+        event.preventDefault();
+        if (inIndex) {
+          if (sections[0]) {
+            navigate(sectionHref(sections[0]));
+          }
+        } else {
+          scrollToSections();
+        }
+      } else if (isPrev && inIndex) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [navigate, sections]);
 
   return (
     <div>
@@ -189,7 +221,7 @@ export default function Home() {
                   }}
                 >
                   <button
-                    onClick={scrollToSections}
+                    onClick={() => scrollToSections()}
                     className="nav-link"
                     style={{
                       background: "none",
