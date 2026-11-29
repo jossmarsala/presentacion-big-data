@@ -10,9 +10,7 @@ export default function Home() {
   const location = useLocation();
 
   const scrollToSections = (behavior: ScrollBehavior = "smooth") => {
-    document
-      .getElementById("sections-list")
-      ?.scrollIntoView({ behavior });
+    document.getElementById("sections-list")?.scrollIntoView({ behavior });
   };
 
   useEffect(() => {
@@ -382,37 +380,6 @@ export default function Home() {
                       maxWidth: "38ch",
                     }}
                   >
-                    {/* Accent dot + category tag */}
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.45rem",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: 7,
-                          height: 7,
-                          borderRadius: "50%",
-                          background: section.accent,
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span
-                        style={{
-                          fontFamily: "var(--font-body)",
-                          fontSize: "0.65rem",
-                          fontWeight: 600,
-                          letterSpacing: "0.1em",
-                          textTransform: "uppercase",
-                          color: section.accent,
-                        }}
-                      >
-                        {section.keywords[0] ?? section.name}
-                      </span>
-                    </div>
-
                     {/* Short description */}
                     <p
                       style={{
