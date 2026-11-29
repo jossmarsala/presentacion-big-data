@@ -1,126 +1,136 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Play, ZoomIn, ZoomOut } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Play, ZoomIn, ZoomOut } from "lucide-react";
 
 interface CrossFadeImagesProps {
-  images: { src: string; alt: string }[]
-  intervalMs?: number
-  className?: string
+  images: { src: string; alt: string }[];
+  intervalMs?: number;
+  className?: string;
 }
 
-const MIN_ZOOM = 1
-const MAX_ZOOM = 3
-const ZOOM_STEP = 0.5
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 0.5;
 
 export default function CrossFadeImages({
   images,
-  intervalMs = 3000,
-  className = '',
+  intervalMs = 5000,
+  className = "",
 }: CrossFadeImagesProps) {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isManual, setIsManual] = useState(false)
-  const [zoom, setZoom] = useState(1)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
-  const [isDragging, setIsDragging] = useState(false)
-  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null)
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isManual, setIsManual] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{
+    x: number;
+    y: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
 
   useEffect(() => {
-    if (images.length <= 1 || isManual) return
+    if (images.length <= 1 || isManual) return;
     const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length)
-    }, intervalMs)
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, intervalMs);
 
-    return () => clearInterval(timer)
-  }, [images.length, intervalMs, isManual])
+    return () => clearInterval(timer);
+  }, [images.length, intervalMs, isManual]);
 
   const handlePrev = useCallback(() => {
-    setIsManual(true)
-    setPan({ x: 0, y: 0 })
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length)
-  }, [images.length])
+    setIsManual(true);
+    setPan({ x: 0, y: 0 });
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  }, [images.length]);
 
   const handleNext = useCallback(() => {
-    setIsManual(true)
-    setPan({ x: 0, y: 0 })
-    setCurrentIndex((prev) => (prev + 1) % images.length)
-  }, [images.length])
+    setIsManual(true);
+    setPan({ x: 0, y: 0 });
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  }, [images.length]);
 
   const handleSelect = useCallback((idx: number) => {
-    setIsManual(true)
-    setPan({ x: 0, y: 0 })
-    setCurrentIndex(idx)
-  }, [])
+    setIsManual(true);
+    setPan({ x: 0, y: 0 });
+    setCurrentIndex(idx);
+  }, []);
 
   const handleZoomIn = useCallback(() => {
-    setIsManual(true)
-    setZoom((prev) => Math.min(MAX_ZOOM, Number((prev + ZOOM_STEP).toFixed(2))))
-  }, [])
+    setIsManual(true);
+    setZoom((prev) =>
+      Math.min(MAX_ZOOM, Number((prev + ZOOM_STEP).toFixed(2))),
+    );
+  }, []);
 
   const handleZoomOut = useCallback(() => {
-    setIsManual(true)
+    setIsManual(true);
     setZoom((prev) => {
-      const next = Math.max(MIN_ZOOM, Number((prev - ZOOM_STEP).toFixed(2)))
+      const next = Math.max(MIN_ZOOM, Number((prev - ZOOM_STEP).toFixed(2)));
       if (next === MIN_ZOOM) {
-        setPan({ x: 0, y: 0 })
+        setPan({ x: 0, y: 0 });
       }
-      return next
-    })
-  }, [])
+      return next;
+    });
+  }, []);
 
   const handleResetZoom = useCallback(() => {
-    setIsManual(true)
-    setZoom(MIN_ZOOM)
-    setPan({ x: 0, y: 0 })
-  }, [])
+    setIsManual(true);
+    setZoom(MIN_ZOOM);
+    setPan({ x: 0, y: 0 });
+  }, []);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLImageElement>) => {
-      if (zoom <= 1) return
-      e.preventDefault()
-      e.currentTarget.setPointerCapture(e.pointerId)
-      setIsDragging(true)
+      if (zoom <= 1) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setIsDragging(true);
       dragStartRef.current = {
         x: e.clientX,
         y: e.clientY,
         panX: pan.x,
         panY: pan.y,
-      }
+      };
     },
-    [pan.x, pan.y, zoom]
-  )
+    [pan.x, pan.y, zoom],
+  );
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLImageElement>) => {
-      if (!isDragging || !dragStartRef.current) return
-      const dx = e.clientX - dragStartRef.current.x
-      const dy = e.clientY - dragStartRef.current.y
+      if (!isDragging || !dragStartRef.current) return;
+      const dx = e.clientX - dragStartRef.current.x;
+      const dy = e.clientY - dragStartRef.current.y;
       setPan({
         x: dragStartRef.current.panX + dx,
         y: dragStartRef.current.panY + dy,
-      })
+      });
     },
-    [isDragging]
-  )
+    [isDragging],
+  );
 
-  const handlePointerUp = useCallback((e: React.PointerEvent<HTMLImageElement>) => {
-    if (!isDragging) return
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    }
-    setIsDragging(false)
-    dragStartRef.current = null
-  }, [isDragging])
+  const handlePointerUp = useCallback(
+    (e: React.PointerEvent<HTMLImageElement>) => {
+      if (!isDragging) return;
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      setIsDragging(false);
+      dragStartRef.current = null;
+    },
+    [isDragging],
+  );
 
   return (
     <div
-      className={`pp-step-visual pp-crossfade-container ${isManual ? 'pp-crossfade-static' : ''} ${className}`.trim()}
+      className={`pp-step-visual pp-crossfade-container ${isManual ? "pp-crossfade-static" : ""} ${className}`.trim()}
       onClick={() => {
         if (images.length > 1 && !isManual) {
-          setIsManual(true)
+          setIsManual(true);
         }
       }}
     >
       {images.map((img, idx) => {
-        const isActive = idx === currentIndex
+        const isActive = idx === currentIndex;
         return (
           <img
             key={img.src}
@@ -135,13 +145,14 @@ export default function CrossFadeImages({
               isActive
                 ? {
                     transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                    cursor: zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
+                    cursor:
+                      zoom > 1 ? (isDragging ? "grabbing" : "grab") : "default",
                   }
                 : undefined
             }
-            className={`pp-step-image pp-crossfade-img ${isActive ? 'pp-crossfade-active' : ''}`}
+            className={`pp-step-image pp-crossfade-img ${isActive ? "pp-crossfade-active" : ""}`}
           />
-        )
+        );
       })}
       {images.length > 0 && (
         <div
@@ -166,7 +177,7 @@ export default function CrossFadeImages({
                   <button
                     key={idx}
                     type="button"
-                    className={`pp-crossfade-dot ${idx === currentIndex ? 'active' : ''}`}
+                    className={`pp-crossfade-dot ${idx === currentIndex ? "active" : ""}`}
                     onClick={() => handleSelect(idx)}
                     aria-label={`Imagen ${idx + 1} de ${images.length}`}
                   />
@@ -237,5 +248,5 @@ export default function CrossFadeImages({
         </div>
       )}
     </div>
-  )
+  );
 }
