@@ -44,16 +44,22 @@ export default function CustomCursor() {
 
       wrapper.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
 
-      if (!isVisible) {
-        isVisible = true
-      }
-
       const target = event.target as Element | null
-      isPointer = Boolean(target?.closest(INTERACTIVE_SELECTOR))
+      const usesNativeCursor =
+        Boolean(target?.closest('[data-native-cursor]')) ||
+        Boolean(document.querySelector('[data-native-cursor="grabbing"]'))
+
+      isVisible = !usesNativeCursor
+      isPointer =
+        !usesNativeCursor && Boolean(target?.closest(INTERACTIVE_SELECTOR))
       updateDotState()
     }
 
-    const handleMouseDown = () => {
+    const handleMouseDown = (event: MouseEvent) => {
+      const target = event.target as Element | null
+      if (target?.closest('[data-native-cursor]')) {
+        isVisible = false
+      }
       isPressed = true
       updateDotState()
     }

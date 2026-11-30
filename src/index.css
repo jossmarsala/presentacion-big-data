@@ -1049,6 +1049,16 @@ html.custom-cursor-active * {
   cursor: none !important;
 }
 
+html.custom-cursor-active [data-native-cursor="grab"],
+html.custom-cursor-active [data-native-cursor="grab"] * {
+  cursor: grab !important;
+}
+
+html.custom-cursor-active [data-native-cursor="grabbing"],
+html.custom-cursor-active [data-native-cursor="grabbing"] * {
+  cursor: grabbing !important;
+}
+
 .custom-cursor-wrapper {
   position: fixed;
   top: 0;

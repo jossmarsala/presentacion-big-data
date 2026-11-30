@@ -8,7 +8,7 @@ interface CrossFadeImagesProps {
 }
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 3;
+const MAX_ZOOM = 4.5;
 const ZOOM_STEP = 0.5;
 
 export default function CrossFadeImages({
@@ -137,6 +137,9 @@ export default function CrossFadeImages({
             src={img.src}
             alt={img.alt}
             draggable={false}
+            data-native-cursor={
+              isActive && zoom > 1 ? (isDragging ? "grabbing" : "grab") : undefined
+            }
             onPointerDown={isActive ? handlePointerDown : undefined}
             onPointerMove={isActive ? handlePointerMove : undefined}
             onPointerUp={isActive ? handlePointerUp : undefined}
