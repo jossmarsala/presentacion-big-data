@@ -1040,3 +1040,47 @@
 .delay-5 {
   animation-delay: 500ms;
 }
+
+/* ============================================
+   Custom Orangey-Red Dot Cursor
+   ============================================ */
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+.custom-cursor-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform;
+}
+
+.custom-cursor-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: var(--accent-orange, #E95D35);
+  box-shadow: 0 0 0 2px rgba(233, 93, 53, 0.18);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0;
+  transition:
+    transform 160ms var(--ease-editorial),
+    opacity 140ms ease,
+    box-shadow 160ms var(--ease-editorial);
+}
+
+.custom-cursor-dot[data-visible="true"] {
+  opacity: 1;
+}
+
+.custom-cursor-dot[data-pointer="true"] {
+  transform: translate(-50%, -50%) scale(1.45);
+  box-shadow: 0 0 0 4px rgba(233, 93, 53, 0.22);
+}
+
+.custom-cursor-dot[data-pressed="true"] {
+  transform: translate(-50%, -50%) scale(0.85);
+}
